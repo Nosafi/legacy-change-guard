@@ -1,0 +1,8 @@
+{
+  "name": "fixture-node-test-basic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {"test": "node --test test/existing.test.js"}
+}

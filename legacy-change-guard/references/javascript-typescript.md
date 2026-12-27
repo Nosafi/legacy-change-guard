@@ -64,6 +64,36 @@ Confirm Node.js and the selected execution route before source edits. Python 3 i
 
 Ask permission for a specific install command only when the workflow cannot proceed with existing tools. Source-plan approval does not imply dependency approval. If the user declines or the runtime remains unavailable, preserve any existing evidence and return `INCONCLUSIVE` without changing source or lockfiles.
 
+## Generated node:test guards
+
+Generate a new guard-owned run directory from the skill root:
+
+```bash
+python3 scripts/node_test_guard.py generate \
+  --cases /path/to/cases.jsonl \
+  --run-dir /path/to/project/.legacy-change-guard/runs/<run_id>
+```
+
+The current generator accepts `node_module` function cases. It copies frozen cases, the runtime, per-case hashes, and a guard manifest. The run directory must be new or empty. To compare a candidate or falsification copy, also pass `--expected /path/to/frozen-baseline.results.jsonl`; expected records must use the baseline side.
+
+Execute the generated tests separately from existing project tests:
+
+```bash
+python3 scripts/node_test_guard.py run \
+  --project-root /path/to/project \
+  --run-dir /path/to/project/.legacy-change-guard/runs/<run_id> \
+  --side baseline \
+  --run-id <run_id>
+```
+
+Use `candidate` or `falsification` for those respective executions. Existing results are not overwritten; an explicit retry uses `--append --attempt <n>` and retains every attempt.
+
+The adapter uses `node:test` in the parent process and one isolated Node.js child process per case. This provides fresh module/shared state, sync/async observation, application throw/rejection capture, stdout/stderr capture, fake time, seeded randomness, per-case timeout, teardown, and process-group termination on an overall timeout. Special values are serialized with the normative `$lcg` tags.
+
+Machine output includes `<side>.results.jsonl`, `<side>.summary.json`, and `commands/<side>.attempt-<n>.log`. The summary reconciles planned, actual, completed, failed, and timed-out cases. Missing exports, harness errors, assertion mismatches, timeouts, and zero planned/executed cases produce nonzero exit codes. Application errors captured as observations are not automatically harness failures.
+
+The fixture `assets/fixtures/node-test-basic/` exercises the adapter on a minimal JavaScript project. Its pre-existing tests run only through the project's own `npm test` command and are never included implicitly in generated guard execution.
+
 ## Observation requirements
 
 Use the common JSONL envelope and tagged normalization from `contracts.md`. In particular:
