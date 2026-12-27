@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "project": "big.js",
+  "repository": "https://github.com/MikeMcl/big.js.git",
+  "tag": "v6.2.2",
+  "commit": "5d6a1879e299b4aecb87bf3aa140ae0086c6a1e2",
+  "license": "MIT",
+  "license_file": "assets/oss/big.js/LICENCE.md",
+  "package_root": "assets/oss/big.js",
+  "public_boundary": "Big constructor and its public abs/round/plus/div methods",
+  "dependencies": [],
+  "installation": "Exact v6.2.2 source archive; no dependency installation is required by package.json",
+  "existing_tests": {
+    "command": ["node", "./test/runner.js"],
+    "baseline_status": "PASSED",
+    "total": 47456,
+    "passed": 47456
+  }
+}

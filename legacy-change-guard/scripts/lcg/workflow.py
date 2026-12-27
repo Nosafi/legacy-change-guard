@@ -359,6 +359,7 @@ def _write_evidence(state: dict[str, Any]) -> dict[str, Any]:
             "includes_uncommitted": state["baseline_includes_uncommitted"],
         },
         "candidate": {"tree_hash": state["candidate_tree_hash"]} if state["candidate_tree_hash"] else None,
+        "changed_files": state.get("changed_files", []),
         "guard": {
             "harness_version": manifest["harness_version"],
             "cases_sha256": manifest["cases_file_sha256"],

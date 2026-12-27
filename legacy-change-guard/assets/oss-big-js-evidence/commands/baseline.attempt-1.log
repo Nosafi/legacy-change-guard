@@ -1,0 +1,19 @@
+command: ["node", "--test", ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"]
+exit_code: 0
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.3831ms)
+вњ” oss/abs (121.3923ms)
+вњ” oss/round (118.4903ms)
+вњ” oss/plus (120.51ms)
+вњ” oss/div-zero (119.8623ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 5
+в„№ fail 0
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 522.8011
+
+--- stderr ---

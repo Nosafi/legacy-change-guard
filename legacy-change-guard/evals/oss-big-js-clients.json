@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "kimi_code": {
+    "status": "PASSED",
+    "scenario": "Pinned big.js prepare, falsification, approved-equivalent refactor, candidate comparison, and evidence validation",
+    "evidence": "assets/oss-big-js-evidence/report.json"
+  },
+  "other_clients": {
+    "status": "NOT_RUN",
+    "reason": "The user explicitly limited runtime client validation to Kimi Code; no proprietary fields were added"
+  }
+}

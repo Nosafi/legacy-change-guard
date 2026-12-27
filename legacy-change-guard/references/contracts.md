@@ -216,7 +216,7 @@ Diff path использует JSON Pointer (RFC 6901). Каждое разли�
 | `Error` и наследники | `{"$lcg":"error","name","message","code","properties","cause"}`; отсутствующие code/cause — null |
 | circular reference | `{"$lcg":"circular","path":"$.items[0]"}` — JSON Pointer на первый активный ancestor |
 | binary bytes | `{"$lcg":"bytes","encoding":"base64","value":"..."}` |
-| class instance | `{"$lcg":"class_instance","name":"Order","properties":{...}}` — имя класса и sorted own enumerable properties; private/internal fields не захватываются |
+| class instance | `{"$lcg":"class_instance","name":"Order","properties":{...}}` — имя класса и sorted own enumerable properties, кроме служебного `constructor`; private/internal fields не захватываются |
 
 Обычный object, у которого есть собственный ключ `$lcg`, экранируется как `{"$lcg":"object","entries":[[key,value],...]}` с отсортированными keys, чтобы его нельзя было спутать с tag. Array holes кодируются `{"$lcg":"hole"}` и отличаются от `undefined`.
 
@@ -252,6 +252,7 @@ Evidence report находится в `.legacy-change-guard/runs/<run_id>/report
 | `project` | Относительный root, package manager, Node/Python versions, Git presence/head/dirty; без абсолютного machine path |
 | `baseline` | Выбранный source, content/tree hash, `immutable_copy`, timestamp; uncommitted state отражён явно |
 | `candidate` | Content/tree hash либо null до candidate |
+| `changed_files` | Отсортированные project-relative source files, изменённые между baseline и candidate; optional для совместимости со старыми reports |
 | `guard` | Harness version, cases/guard hashes, `frozen`, `valid`, history изменений guard |
 | `cases` | Planned/executed counts по sides, missing и unstable IDs |
 | `commands` | Массив argv, relative cwd, side/purpose, allowlisted env, start/duration, exit code, timeout и log path |

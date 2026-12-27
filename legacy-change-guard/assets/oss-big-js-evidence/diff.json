@@ -1,0 +1,135 @@
+{
+  "cases": {
+    "baseline_executed": 4,
+    "candidate_executed": 4,
+    "missing": [],
+    "planned": 4,
+    "unstable": []
+  },
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/abs",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/div-zero",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/plus",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/round",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "abs-sign",
+        "description": "Change abs to preserve a negative sign",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "71a7442fa2af87c668ea4ec1ee53ccbf68c48875debc95e940a9b658bf3b7678",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/abs"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "rounding-mode",
+        "description": "Change the default rounding mode",
+        "detected": true,
+        "difference_count": 2,
+        "evidence": [
+          "cmd-falsification-control-1-guard",
+          "falsification.control-1.results.jsonl"
+        ],
+        "mutation_hash": "e4823f34a44685163d51871d5988c84468263dc637ff2426c91eb8797e67e8f1",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/round"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "plus-accumulator",
+        "description": "Change addition to subtraction in the accumulator",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-2-guard",
+          "falsification.control-2.results.jsonl"
+        ],
+        "mutation_hash": "05a63cbccb3ee121eba58f6d2ba127736e025187ffc73bb4ba1f91a7eadb362d",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/plus"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "division-error",
+        "description": "Change the public division-by-zero error message",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-3-guard",
+          "falsification.control-3.results.jsonl"
+        ],
+        "mutation_hash": "eb0ae56d6ae51748251d457eb5e5f1901b098945d13e806de908861fc5c399ab",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/div-zero"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "limitations": [],
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

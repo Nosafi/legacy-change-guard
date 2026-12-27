@@ -1,0 +1,34 @@
+[
+  {
+    "control_id": "abs-sign",
+    "description": "Change abs to preserve a negative sign",
+    "path": "big.js",
+    "find": "P.abs = function () {\n    var x = new this.constructor(this);\n    x.s = 1;\n    return x;\n  };",
+    "replace": "P.abs = function () {\n    var x = new this.constructor(this);\n    x.s = -1;\n    return x;\n  };",
+    "target_case_ids": ["oss/abs"]
+  },
+  {
+    "control_id": "rounding-mode",
+    "description": "Change the default rounding mode",
+    "path": "big.js",
+    "find": "RM = 1,             // 0, 1, 2 or 3",
+    "replace": "RM = 0, // 0, 1, 2 or 3",
+    "target_case_ids": ["oss/round"]
+  },
+  {
+    "control_id": "plus-accumulator",
+    "description": "Change addition to subtraction in the accumulator",
+    "path": "big.js",
+    "find": "k = (xc[--e] = xc[e] + yc[e] + k) / 10 | 0;",
+    "replace": "k = (xc[--e] = xc[e] - yc[e] + k) / 10 | 0;",
+    "target_case_ids": ["oss/plus"]
+  },
+  {
+    "control_id": "division-error",
+    "description": "Change the public division-by-zero error message",
+    "path": "big.js",
+    "find": "DIV_BY_ZERO = NAME + 'Division by zero'",
+    "replace": "DIV_BY_ZERO = NAME + 'Zero divisor'",
+    "target_case_ids": ["oss/div-zero"]
+  }
+]

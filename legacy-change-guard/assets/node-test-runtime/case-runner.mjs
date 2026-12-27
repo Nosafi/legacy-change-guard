@@ -86,6 +86,7 @@ function normalizeValue(value, ancestors = [], currentPath = '') {
   if (prototype !== Object.prototype && prototype !== null) {
     const properties = {};
     for (const key of Object.keys(value).sort()) {
+      if (key === 'constructor') continue;
       properties[key] = normalizeValue(value[key], nextAncestors, `${currentPath}/properties/${pointer(key)}`);
     }
     return {$lcg: 'class_instance', name: value.constructor?.name || null, properties};

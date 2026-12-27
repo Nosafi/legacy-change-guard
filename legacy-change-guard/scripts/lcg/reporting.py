@@ -79,6 +79,7 @@ def render_markdown(evidence: dict[str, Any]) -> str:
         f"- `candidate.tree_hash`: `{evidence['candidate'].get('tree_hash') if evidence['candidate'] else None}`",
         f"- `guard.frozen`: `{evidence['guard'].get('frozen')}`",
         f"- `guard.valid`: `{evidence['guard'].get('valid')}`",
+        f"- `changed_files`: `{_text(evidence.get('changed_files', []))}`",
         "",
         f"## {labels['cases']}",
         "",

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "source_commit": "5d6a1879e299b4aecb87bf3aa140ae0086c6a1e2",
+  "file": "big.js",
+  "description": "Make the sign normalization in P.abs conditional without changing its observable result",
+  "before": "P.abs = function () {\n    var x = new this.constructor(this);\n    x.s = 1;\n    return x;\n  };",
+  "after": "P.abs = function () {\n    var x = new this.constructor(this);\n    if (x.s < 0) x.s = 1;\n    return x;\n  };",
+  "expected_status": "OBSERVED_EQUIVALENT"
+}

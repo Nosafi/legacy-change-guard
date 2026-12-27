@@ -1,0 +1,21 @@
+{
+  "case_sha256": {
+    "oss/abs": "e1f85a220338f3630755fa8c7d2f1c1c59a129ccbafa90f869e5e068450b92ef",
+    "oss/div-zero": "1b478540c43c4b2ec6928df3da3ad13e462a2430d243496d744de716a0388d94",
+    "oss/plus": "19dad962742df6862a34304feec8d98c1c3440830048ef802fc6e2683866979b",
+    "oss/round": "70f63cb0c768ecca5b75898c93b7be6fe46d0c88fee84fd0c127c1f3c36ed8ee"
+  },
+  "cases_file_sha256": "54f66a541bee1743108256de27a2c17edc49d7238b4da52f05443a0a8bada76a",
+  "dom_environment": null,
+  "expected_results": false,
+  "guard_files_sha256": {
+    "case-runner.mjs": "da8baf55b00acfb18d603b2fc0c648cf2b455b54bb81cc5b7a46bef0891c673f",
+    "guard.test.mjs": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963",
+    "mock-bootstrap.mjs": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+  },
+  "guard_sha256": "8afcb2c23c47e6f2d968c8d286f9437db8c57b5788f96e07f10a14a721839d81",
+  "harness_version": "1.0",
+  "node_args": [],
+  "planned_cases": 4,
+  "schema_version": "1.0"
+}

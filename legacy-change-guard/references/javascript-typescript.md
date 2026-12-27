@@ -134,6 +134,20 @@ For intentional differences, pass `--intentional-changes <json>` during prepare.
 
 After an `INCONCLUSIVE` comparison, `retry --run-dir <path> --attempt <n> --reason <text>` repeats baseline and candidate with the same attempt number, appends expected/results/logs, and preserves all earlier attempts. The candidate source hash must be unchanged. A retry cannot erase an earlier timeout, failure, regression, or unstable result and cannot turn simple repetition into automatic success.
 
+## OSS validation
+
+The MVP is exercised on `big.js` v6.2.2 at commit `5d6a1879e299b4aecb87bf3aa140ae0086c6a1e2` (MIT). The exact source and license are in `assets/oss/big.js/`; its package has no dependencies, and the original `node ./test/runner.js` suite passes 47,456 tests.
+
+The small refactor makes `P.abs` conditionally normalize a negative sign without changing behavior. Guard cases cover `abs`, `round`, `plus`, and division-by-zero. Independent controls cover sign, rounding mode, addition, and error format. `assets/oss-big-js-evidence/` contains portable `OBSERVED_EQUIVALENT` evidence, including both existing-suite logs and the changed source file.
+
+Verify it with:
+
+```bash
+python3 scripts/oss_big_js.py verify --expected assets/oss-big-js-evidence
+```
+
+Runtime client validation is performed in Kimi Code, as requested. Other clients are explicitly `NOT_RUN`; this is a portability limitation, not a compatibility claim. The skill frontmatter and evidence schemas contain no proprietary fields.
+
 ## Synthetic order-shop demo
 
 `assets/demo-order-shop/` is a JavaScript project with an order calculation module, CLI, loopback HTTP endpoint, and React DOM component. It includes intermediate rounding, sequential discounts, implicit defaults, validation errors, and DOM state after clicks. It intentionally has no initial characterization tests.

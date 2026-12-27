@@ -1,0 +1,444 @@
+{
+  "approvals": [],
+  "artifacts": [
+    {
+      "path": "baseline.results.jsonl",
+      "required": true,
+      "sha256": "ded0eb764922937b4f629ef839bd4add82ee964532a25ab586127dbcd323bafe"
+    },
+    {
+      "path": "candidate.results.jsonl",
+      "required": true,
+      "sha256": "f860ad0d4679e5bceecee1fe81f3e27cc471f5a2b6f5851c0b563313e27feae2"
+    },
+    {
+      "path": "cases.jsonl",
+      "required": true,
+      "sha256": "54f66a541bee1743108256de27a2c17edc49d7238b4da52f05443a0a8bada76a"
+    },
+    {
+      "path": "commands/baseline.attempt-1.log",
+      "required": true,
+      "sha256": "835b0870710b0bf5ca452c88963d29c45cc7345bd0ae3fcd7bdfe85db427b946"
+    },
+    {
+      "path": "commands/baseline.existing-tests.log",
+      "required": true,
+      "sha256": "05e32142463914a2396cdf3729206f9158649b39fb24dd769539e9f084dd1a68"
+    },
+    {
+      "path": "commands/candidate.attempt-1.log",
+      "required": true,
+      "sha256": "660fbbb95c8e744d805aedc618549abfa9797cbfc5d14d014570219d77eddd16"
+    },
+    {
+      "path": "commands/candidate.existing-tests.log",
+      "required": true,
+      "sha256": "af3402166a58140a08a57cbafa75951f0327b112a1850bb53e03cf77c0a3d94f"
+    },
+    {
+      "path": "commands/falsification.attempt-1.log",
+      "required": true,
+      "sha256": "839a977652b882e56040c606c13571f52fafad3eacc9b784fbacc7510905836c"
+    },
+    {
+      "path": "commands/falsification.control-1.attempt-1.log",
+      "required": true,
+      "sha256": "8c43799b4a83b55b605fd388571cd7cf93edec249aa5e1eb00c5157cf6d083f9"
+    },
+    {
+      "path": "commands/falsification.control-2.attempt-1.log",
+      "required": true,
+      "sha256": "28e4adf1c0425ea02d274c9e93644716792d90d9dc2ccc1175495f1e69cbce4f"
+    },
+    {
+      "path": "commands/falsification.control-3.attempt-1.log",
+      "required": true,
+      "sha256": "ce3988570bc80a533b4718339e37aa8d029579ba1b036d33ecef8310e9fdbbf4"
+    },
+    {
+      "path": "diff.json",
+      "required": true,
+      "sha256": "5b19bc2b78308ab3f13994737c76956b55abd6b90ca730e9683409171f76eb88"
+    },
+    {
+      "path": "expected.results.jsonl",
+      "required": true,
+      "sha256": "ded0eb764922937b4f629ef839bd4add82ee964532a25ab586127dbcd323bafe"
+    },
+    {
+      "path": "falsification.control-1.results.jsonl",
+      "required": true,
+      "sha256": "0d7940e6dda1438f17d03b94bb630bb9a739b359d985e50a7c4f33034fef1791"
+    },
+    {
+      "path": "falsification.control-2.results.jsonl",
+      "required": true,
+      "sha256": "144b34ad51da5db8d568a91aef1a8a4257e6322860e7e422f76d547d7ec45b41"
+    },
+    {
+      "path": "falsification.control-3.results.jsonl",
+      "required": true,
+      "sha256": "c62ddd700d3ff2a6780c9020d5c0a6702e3fca4fcc3d8285d1980ac9b0724cda"
+    },
+    {
+      "path": "falsification.results.jsonl",
+      "required": true,
+      "sha256": "0b7946a0a4c2b3b5f1e1e0a82f11047354e81af2ade7a6c6e82c43f173b170fa"
+    },
+    {
+      "path": "guard/case-runner.mjs",
+      "required": true,
+      "sha256": "da8baf55b00acfb18d603b2fc0c648cf2b455b54bb81cc5b7a46bef0891c673f"
+    },
+    {
+      "path": "guard/guard.test.mjs",
+      "required": true,
+      "sha256": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963"
+    },
+    {
+      "path": "guard/manifest.json",
+      "required": true,
+      "sha256": "97da1f1b0d1349127aa0b427b879f426401955114fcd49922f0069e98f9a97b2"
+    },
+    {
+      "path": "guard/mock-bootstrap.mjs",
+      "required": true,
+      "sha256": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+    },
+    {
+      "path": "report.md",
+      "required": true,
+      "sha256": "77485a6bb4ea097d5fff569f9a3349bcc3444eb741bde042fbf53708c4df7e72"
+    }
+  ],
+  "baseline": {
+    "created_at": "2026-12-27T17:16:15.186651Z",
+    "immutable_copy": true,
+    "includes_uncommitted": false,
+    "source": "working_tree",
+    "tree_hash": "aae4ac4da764d8dcbe60726b40903e6d5a18889fa85f4c8833368ef4caffaf62"
+  },
+  "candidate": {
+    "tree_hash": "2e02f583c4db7dd8c33b461900d5f50d61bde2f1ceac8dbf5fac56bf96310415"
+  },
+  "cases": {
+    "baseline_executed": 4,
+    "candidate_executed": 4,
+    "missing": [],
+    "planned": 4,
+    "unstable": []
+  },
+  "changed_files": [
+    "big.js"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 640,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-baseline-guard",
+      "log": "commands/baseline.attempt-1.log",
+      "purpose": "guard",
+      "side": "baseline",
+      "started_at": "2026-12-27T17:16:15.187648Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 844,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-baseline-existing-tests",
+      "log": "commands/baseline.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "baseline",
+      "started_at": "2026-12-27T17:16:15.835007Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 1391,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-guard",
+      "log": "commands/falsification.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T17:16:16.730771Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 1375,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-1-guard",
+      "log": "commands/falsification.control-1.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T17:16:18.174760Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 1437,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-2-guard",
+      "log": "commands/falsification.control-2.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T17:16:19.596120Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 1375,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-3-guard",
+      "log": "commands/falsification.control-3.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T17:16:21.078777Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 641,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-candidate-guard",
+      "log": "commands/candidate.attempt-1.log",
+      "purpose": "guard",
+      "side": "candidate",
+      "started_at": "2026-12-27T17:16:22.616108Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 1016,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-candidate-existing-tests",
+      "log": "commands/candidate.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "candidate",
+      "started_at": "2026-12-27T17:16:23.294292Z",
+      "timed_out": false
+    }
+  ],
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/abs",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/div-zero",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/plus",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "oss/round",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "created_at": "2026-12-27T17:16:24.346059Z",
+  "existing_tests": {
+    "baseline_status": "PASSED",
+    "candidate_status": "PASSED",
+    "command_ids": [
+      "cmd-baseline-existing-tests",
+      "cmd-candidate-existing-tests"
+    ],
+    "status": "PASSED"
+  },
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "abs-sign",
+        "description": "Change abs to preserve a negative sign",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "71a7442fa2af87c668ea4ec1ee53ccbf68c48875debc95e940a9b658bf3b7678",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/abs"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "rounding-mode",
+        "description": "Change the default rounding mode",
+        "detected": true,
+        "difference_count": 2,
+        "evidence": [
+          "cmd-falsification-control-1-guard",
+          "falsification.control-1.results.jsonl"
+        ],
+        "mutation_hash": "e4823f34a44685163d51871d5988c84468263dc637ff2426c91eb8797e67e8f1",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/round"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "plus-accumulator",
+        "description": "Change addition to subtraction in the accumulator",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-2-guard",
+          "falsification.control-2.results.jsonl"
+        ],
+        "mutation_hash": "05a63cbccb3ee121eba58f6d2ba127736e025187ffc73bb4ba1f91a7eadb362d",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/plus"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "division-error",
+        "description": "Change the public division-by-zero error message",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-3-guard",
+          "falsification.control-3.results.jsonl"
+        ],
+        "mutation_hash": "eb0ae56d6ae51748251d457eb5e5f1901b098945d13e806de908861fc5c399ab",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "oss/div-zero"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "guard": {
+    "cases_sha256": "54f66a541bee1743108256de27a2c17edc49d7238b4da52f05443a0a8bada76a",
+    "frozen": true,
+    "guard_sha256": "8afcb2c23c47e6f2d968c8d286f9437db8c57b5788f96e07f10a14a721839d81",
+    "harness_version": "1.0",
+    "history": [],
+    "valid": true
+  },
+  "intentional_changes": [],
+  "language": "en",
+  "limitations": [],
+  "project": {
+    "git": {
+      "dirty": null,
+      "head": null,
+      "present": false
+    },
+    "node_version": "26.13.1",
+    "package_manager": "npm",
+    "python_version": "3.12.10",
+    "root": "."
+  },
+  "residual_risks": [
+    "Conclusions are limited to executed cases and selected public boundaries."
+  ],
+  "run_id": "oss-refactor",
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

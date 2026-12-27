@@ -1,0 +1,54 @@
+command: ["node", "--test", ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.3994ms)
+вњ– oss/abs (124.3948ms)
+вњ” oss/round (124.6499ms)
+вњ” oss/plus (124.1421ms)
+вњ” oss/div-zero (117.7866ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 532.4375
+
+вњ– failing tests:
+
+test at ..\..\lcg-oss-bigjs-rzg0fziq\project\.legacy-change-guard\runs\oss-refactor\guard\guard.test.mjs:171:3
+вњ– oss/abs (124.3948ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for oss/abs
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+            e: 0,
+  +         s: -1
+  -         s: 1
+          }
+        }
+      },
+      output_files: [],
+      stderr: '',
+  
+      at TestContext.<anonymous> (.legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs:181:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'return', value: [Object], instance: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'return', value: [Object], instance: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

@@ -1,0 +1,54 @@
+command: ["node", "--test", ".legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4027ms)
+вњ” oss/abs (123.2065ms)
+вњ” oss/round (116.8938ms)
+вњ” oss/plus (115.1287ms)
+вњ– oss/div-zero (118.6375ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 520.345
+
+вњ– failing tests:
+
+test at ..\..\lcg-oss-bigjs-rzg0fziq\project\.legacy-change-guard\runs\oss-refactor\guard\guard.test.mjs:171:3
+вњ– oss/div-zero (118.6375ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for oss/div-zero
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+          code: null,
+  +       message: '[big.js] Zero divisor',
+  -       message: '[big.js] Division by zero',
+          name: 'Error',
+          properties: {}
+        }
+      },
+      output_files: [],
+  
+      at TestContext.<anonymous> (.legacy-change-guard/runs/oss-refactor/guard/guard.test.mjs:181:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'throw', value: [Object], instance: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'throw', value: [Object], instance: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---
