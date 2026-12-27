@@ -1,0 +1,21 @@
+{
+  "case_sha256": {
+    "cli/discount-order": "89103d526080866776f404557cc5d3ea88a4f80b97ae8720d3ad5cdf79374a98",
+    "cli/error-format": "4e73aca10483586607ba4b46ccfc16175f79110f5bd15323bb065eb2dd888592",
+    "cli/implicit-default": "8e8fd01a5282d1e6b78077796264a1efe70a75d083f162b7021281f12fb9a257",
+    "cli/rounding": "cbfdbb2c85354954b40c9b5a3e238b4fd97ea207b0093ae73b243ad13d5b2022"
+  },
+  "cases_file_sha256": "dd1e1db63b7cb5a4a02d29912e3c69439180e80c1ac04635d015544c23abc353",
+  "dom_environment": null,
+  "expected_results": false,
+  "guard_files_sha256": {
+    "case-runner.mjs": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e",
+    "guard.test.mjs": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963",
+    "mock-bootstrap.mjs": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+  },
+  "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+  "harness_version": "1.0",
+  "node_args": [],
+  "planned_cases": 4,
+  "schema_version": "1.0"
+}

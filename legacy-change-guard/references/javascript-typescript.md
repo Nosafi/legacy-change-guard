@@ -134,6 +134,20 @@ For intentional differences, pass `--intentional-changes <json>` during prepare.
 
 After an `INCONCLUSIVE` comparison, `retry --run-dir <path> --attempt <n> --reason <text>` repeats baseline and candidate with the same attempt number, appends expected/results/logs, and preserves all earlier attempts. The candidate source hash must be unchanged. A retry cannot erase an earlier timeout, failure, regression, or unstable result and cannot turn simple repetition into automatic success.
 
+## Synthetic order-shop demo
+
+`assets/demo-order-shop/` is a JavaScript project with an order calculation module, CLI, loopback HTTP endpoint, and React DOM component. It includes intermediate rounding, sequential discounts, implicit defaults, validation errors, and DOM state after clicks. It intentionally has no initial characterization tests.
+
+`assets/demo-order-shop-expected/` contains self-contained reference evidence for all four interfaces: cases, guard snapshots, baseline/candidate/falsification results, commands and exit codes, differences, limitations, residual risks, and Markdown/JSON reports. Absolute project, baseline, temporary, and file-URL paths in logs are normalized to portable placeholders, and `workflow-state.json` is excluded.
+
+Verify the reference evidence:
+
+```bash
+python3 scripts/demo_order_shop.py verify --expected assets/demo-order-shop-expected
+```
+
+The five independent controls cover rounding, discount order, implicit default, error format, and DOM state after an event. The test suite runs each as a real candidate regression and also performs a full cycle after a clean `npm ci --offline` installation. Baseline immutability and evidence completeness are checked independently.
+
 ## Local HTTP contracts
 
 An `http` target names a module and a factory export returning a closable server. The adapter starts it only on `127.0.0.1` with port 0 unless it is already loopback-listening, executes the declared method/path/headers/body, and closes all connections and the server in teardown. `in_process` and `loopback` transports never mean a production or remote URL.

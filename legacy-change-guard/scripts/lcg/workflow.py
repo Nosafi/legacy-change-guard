@@ -24,7 +24,7 @@ from .falsification import create_falsification_copy, load_mutations
 from .inventory import inventory_repository
 from .js_ts_preflight import run_preflight
 from .node_test_adapter import generate_guard, run_guard
-from .reporting import write_reports
+from .reporting import sanitize_log, write_reports
 
 
 DEPENDENCY_FILES = {"package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml"}
@@ -303,6 +303,21 @@ def _write_evidence(state: dict[str, Any]) -> dict[str, Any]:
     comparison["limitations"] = limitations
     _write_json(run_dir / "diff.json", comparison)
 
+    replacements = {
+        str(run_dir): f".legacy-change-guard/runs/{state['run_id']}",
+        str(state["project_root"]): "<PROJECT>",
+        str(state["baseline_root"]): "<BASELINE>",
+        tempfile.gettempdir(): "<TEMP>",
+    }
+    for command in state["commands"]:
+        log_path = run_dir / command["log"]
+        if log_path.is_file():
+            log_path.write_text(
+                sanitize_log(log_path.read_text(encoding="utf-8"), replacements),
+                encoding="utf-8",
+                newline="\n",
+            )
+
     artifacts = []
     for name in ("cases.jsonl", "expected.results.jsonl", "baseline.results.jsonl", "candidate.results.jsonl", "diff.json"):
         path = run_dir / name
@@ -559,6 +574,13 @@ def approve(
     _save_state(state)
     _write_evidence(state)
     return _public_state(state)
+
+
+def add_limitation(run_dir: str | Path, limitation: str) -> None:
+    state = load_state(run_dir)
+    if limitation not in state["limitations"]:
+        state["limitations"].append(limitation)
+        _save_state(state)
 
 
 def decline(run_dir: str | Path, reason: str) -> dict[str, Any]:

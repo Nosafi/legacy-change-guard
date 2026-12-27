@@ -1,0 +1,16 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-kz6uvc6o\\project\\.legacy-change-guard\\runs\\react_dom\\guard\\guard.test.mjs"]
+exit_code: 0
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.3774ms)
+вњ” dom/after-event (4117.183ms)
+в„№ tests 2
+в„№ suites 0
+в„№ pass 2
+в„№ fail 0
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4174.0483
+
+--- stderr ---

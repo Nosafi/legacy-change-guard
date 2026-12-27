@@ -1,0 +1,42 @@
+[
+  {
+    "control_id": "rounding",
+    "description": "Change intermediate rounding from Math.round to Math.trunc",
+    "path": "src/order.js",
+    "find": "Math.round((value + Number.EPSILON) * 100) / 100",
+    "replace": "Math.trunc((value + Number.EPSILON) * 100) / 100",
+    "target_case_ids": ["module/rounding", "cli/rounding", "http/rounding"]
+  },
+  {
+    "control_id": "discount-order",
+    "description": "Apply fixed coupon before percentage loyalty discount",
+    "path": "src/order.js",
+    "find": "  const loyaltyDiscount = discounts.includes('loyalty') ? round(subtotal * 0.1) : 0;\n  const afterLoyalty = round(subtotal - loyaltyDiscount);\n  const couponDiscount = discounts.includes('coupon5') ? 5 : 0;\n  const discounted = round(afterLoyalty - couponDiscount);",
+    "replace": "  const couponDiscount = discounts.includes('coupon5') ? 5 : 0;\n  const afterCoupon = round(subtotal - couponDiscount);\n  const loyaltyDiscount = discounts.includes('loyalty') ? round(afterCoupon * 0.1) : 0;\n  const discounted = round(afterCoupon - loyaltyDiscount);",
+    "target_case_ids": ["module/discount-order", "cli/discount-order", "http/discount-order"]
+  },
+  {
+    "control_id": "implicit-default",
+    "description": "Change the implicit default quantity from one to two",
+    "path": "src/order.js",
+    "find": "quantity = 1",
+    "replace": "quantity = 2",
+    "target_case_ids": ["module/implicit-default", "cli/implicit-default", "http/implicit-default"]
+  },
+  {
+    "control_id": "error-format",
+    "description": "Change the public validation error message",
+    "path": "src/order.js",
+    "find": "price must be a finite non-negative number",
+    "replace": "invalid price",
+    "target_case_ids": ["module/error-format", "cli/error-format", "http/error-format"]
+  },
+  {
+    "control_id": "dom-after-event",
+    "description": "Increment DOM quantity by two after a click",
+    "path": "src/OrderPanel.js",
+    "find": "current + 1",
+    "replace": "current + 2",
+    "target_case_ids": ["dom/after-event"]
+  }
+]

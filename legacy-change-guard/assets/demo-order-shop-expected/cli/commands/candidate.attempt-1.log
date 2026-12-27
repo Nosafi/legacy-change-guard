@@ -1,0 +1,19 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-p2cikart\\project\\.legacy-change-guard\\runs\\cli\\guard\\guard.test.mjs"]
+exit_code: 0
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4ms)
+вњ” cli/rounding (1017.9661ms)
+вњ” cli/discount-order (1321.8537ms)
+вњ” cli/implicit-default (1147.8714ms)
+вњ” cli/error-format (1214.3588ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 5
+в„№ fail 0
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4758.0058
+
+--- stderr ---

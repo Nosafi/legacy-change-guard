@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "run_id": "node_module",
+  "side": "baseline",
+  "attempt": 1,
+  "planned_cases": 4,
+  "actual_cases": 4,
+  "completed_cases": 4,
+  "failed_cases": 0,
+  "timeout_cases": 0
+}

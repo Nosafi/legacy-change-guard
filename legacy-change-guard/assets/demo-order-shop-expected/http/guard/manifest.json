@@ -1,0 +1,21 @@
+{
+  "case_sha256": {
+    "http/discount-order": "ae11117738994a37e65cf85edec3f3404515826498414610270a6b7bb6418eca",
+    "http/error-format": "9dfb1ebbf85e74ad6d6f72a94da70d438f8fe9a4f0d0a3ea793bb1c77a61a75a",
+    "http/implicit-default": "5d52f4460fef4eb32f168796b3f9616c421663b4db669d0fbbe30e5c767ab9ec",
+    "http/rounding": "5ba3ed4ea656a2cdf6fc5340342f15dec3c9613bc9e9b445ece22d939c89be21"
+  },
+  "cases_file_sha256": "ca226863977c369a4789291ba9fdca3985e6a588075e58bd26cb2ecba3f8e8cb",
+  "dom_environment": null,
+  "expected_results": false,
+  "guard_files_sha256": {
+    "case-runner.mjs": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e",
+    "guard.test.mjs": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963",
+    "mock-bootstrap.mjs": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+  },
+  "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+  "harness_version": "1.0",
+  "node_args": [],
+  "planned_cases": 4,
+  "schema_version": "1.0"
+}

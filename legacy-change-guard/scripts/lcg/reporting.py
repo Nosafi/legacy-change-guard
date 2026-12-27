@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -151,6 +152,19 @@ def render_markdown(evidence: dict[str, Any]) -> str:
         digest = "see report.json" if artifact["path"] == "report.md" else artifact["sha256"]
         lines.append(f"| {_cell(artifact['path'])} | {artifact['required']} | `{digest}` |")
     return "\n".join(lines) + "\n"
+
+
+def sanitize_log(text: str, replacements: dict[str, str]) -> str:
+    sanitized = text
+    for source, target in sorted(replacements.items(), key=lambda item: len(item[0]), reverse=True):
+        if not source:
+            continue
+        sanitized = sanitized.replace(source, target)
+        sanitized = sanitized.replace(source.replace("\\", "\\\\"), target)
+        sanitized = sanitized.replace(source.replace("\\", "/"), target)
+    sanitized = re.sub(r"<TEMP>[\\/]lcg-[^\s\"')\]]+", "<TEMP>/<run>", sanitized)
+    sanitized = re.sub(r"[A-Za-z]:[\\/]+Program Files[\\/]+nodejs[\\/]+node(?:\.EXE)?", "node", sanitized, flags=re.IGNORECASE)
+    return sanitized.replace("file:///", "")
 
 
 def write_reports(evidence: dict[str, Any], output_dir: str | Path) -> dict[str, Any]:

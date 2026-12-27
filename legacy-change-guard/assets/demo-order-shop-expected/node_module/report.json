@@ -1,0 +1,443 @@
+{
+  "approvals": [],
+  "artifacts": [
+    {
+      "path": "baseline.results.jsonl",
+      "required": true,
+      "sha256": "ea0deed4e5e636f1f7236220ce8e59a39c15de7b4ac30685184e32fa1f656b5b"
+    },
+    {
+      "path": "candidate.results.jsonl",
+      "required": true,
+      "sha256": "4ae3f4a2a84456efd8e0dd7e64b9d09a99df7108bd22f58fcab03faaffff05d0"
+    },
+    {
+      "path": "cases.jsonl",
+      "required": true,
+      "sha256": "2f69d28e413c2960732079c81f2bc5c57231f50487d44235afdc2040d739dca5"
+    },
+    {
+      "path": "commands/baseline.attempt-1.log",
+      "required": true,
+      "sha256": "b783ec4892a1871e63b2d1bf24db54bf207ea0912edb4a215c21c94d00670bdc"
+    },
+    {
+      "path": "commands/baseline.existing-tests.log",
+      "required": true,
+      "sha256": "f28a43613d02283d6ddcc8fa44f6200e13ac17fad8adf2d46250d05d5dc029c9"
+    },
+    {
+      "path": "commands/candidate.attempt-1.log",
+      "required": true,
+      "sha256": "d045e0d96968caa2f25f549ca0d2dcd782698c70f645506c9110d9f98419eb92"
+    },
+    {
+      "path": "commands/candidate.existing-tests.log",
+      "required": true,
+      "sha256": "4cb1d30f90c922a4fcf993547384c09a7fdc6373f006a7a389fa5f2906f1a891"
+    },
+    {
+      "path": "commands/falsification.attempt-1.log",
+      "required": true,
+      "sha256": "071fa45b489b7a449f579d243cac52dfe41dafaece95f9ee53137d21e21d20c2"
+    },
+    {
+      "path": "commands/falsification.control-1.attempt-1.log",
+      "required": true,
+      "sha256": "e610838675c3de199e3b0a988d01000e504ed09f535af82d94f2c64bd79a4ab3"
+    },
+    {
+      "path": "commands/falsification.control-2.attempt-1.log",
+      "required": true,
+      "sha256": "0c367de7ebe2ede14306a8009de654d93d265923a9218bc71cd4a77ee1eaa24b"
+    },
+    {
+      "path": "commands/falsification.control-3.attempt-1.log",
+      "required": true,
+      "sha256": "43ac08ee69df8a76e688080740dadc0d42adcaa1b9e95bec379962094716294d"
+    },
+    {
+      "path": "diff.json",
+      "required": true,
+      "sha256": "97a327ad59c7249ae35df1c504dc4a5c4d56a0b0cd1e8be2767954de45b3a997"
+    },
+    {
+      "path": "expected.results.jsonl",
+      "required": true,
+      "sha256": "ea0deed4e5e636f1f7236220ce8e59a39c15de7b4ac30685184e32fa1f656b5b"
+    },
+    {
+      "path": "falsification.control-1.results.jsonl",
+      "required": true,
+      "sha256": "282092eef05576c107c29f14aeb97dadc4ea53bd6ed28204a0ebdc3fe4e457fb"
+    },
+    {
+      "path": "falsification.control-2.results.jsonl",
+      "required": true,
+      "sha256": "55994a641fb24e10ac1041ed0a0383e9180b6bcfca605b36efad7a95891f1e61"
+    },
+    {
+      "path": "falsification.control-3.results.jsonl",
+      "required": true,
+      "sha256": "443c5962ee3a54e279afea6cfa43ea75cb458b5326967cae114b0397c9f50ebd"
+    },
+    {
+      "path": "falsification.results.jsonl",
+      "required": true,
+      "sha256": "eea1ccdc5f4e90903e0805ea9053b3b68635cdd8c35128fecd3f3fe6a120443c"
+    },
+    {
+      "path": "guard/case-runner.mjs",
+      "required": true,
+      "sha256": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e"
+    },
+    {
+      "path": "guard/guard.test.mjs",
+      "required": true,
+      "sha256": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963"
+    },
+    {
+      "path": "guard/manifest.json",
+      "required": true,
+      "sha256": "58f1423067e241a9906f5b52868427faa6fef40f1ebbd568b59fb138c43422fc"
+    },
+    {
+      "path": "guard/mock-bootstrap.mjs",
+      "required": true,
+      "sha256": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+    },
+    {
+      "path": "report.md",
+      "required": true,
+      "sha256": "896249b7b50515ee4cb5f7557fde24208a5affe210193718d04f3e55b9cdebda"
+    }
+  ],
+  "baseline": {
+    "created_at": "2026-12-27T15:01:34.994302Z",
+    "immutable_copy": true,
+    "includes_uncommitted": false,
+    "source": "working_tree",
+    "tree_hash": "a24accd37e1600a5138b9003c2d943a8def0ea85c3ceecb872901fef5d84afba"
+  },
+  "candidate": {
+    "tree_hash": "a24accd37e1600a5138b9003c2d943a8def0ea85c3ceecb872901fef5d84afba"
+  },
+  "cases": {
+    "baseline_executed": 4,
+    "candidate_executed": 4,
+    "missing": [],
+    "planned": 4,
+    "unstable": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 6469,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-baseline-guard",
+      "log": "commands/baseline.attempt-1.log",
+      "purpose": "guard",
+      "side": "baseline",
+      "started_at": "2026-12-27T15:01:34.994302Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 1453,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-baseline-existing-tests",
+      "log": "commands/baseline.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "baseline",
+      "started_at": "2026-12-27T15:01:41.459067Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 6282,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-guard",
+      "log": "commands/falsification.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T15:01:43.764375Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5734,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-1-guard",
+      "log": "commands/falsification.control-1.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T15:01:51.181779Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5266,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-2-guard",
+      "log": "commands/falsification.control-2.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T15:01:57.846567Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5562,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-control-3-guard",
+      "log": "commands/falsification.control-3.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T15:02:04.030089Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/node_module/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5547,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-candidate-guard",
+      "log": "commands/candidate.attempt-1.log",
+      "purpose": "guard",
+      "side": "candidate",
+      "started_at": "2026-12-27T15:02:09.916355Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 1719,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-candidate-existing-tests",
+      "log": "commands/candidate.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "candidate",
+      "started_at": "2026-12-27T15:02:15.471513Z",
+      "timed_out": false
+    }
+  ],
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "module/discount-order",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "module/error-format",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "module/implicit-default",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "module/rounding",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "created_at": "2026-12-27T15:02:17.204076Z",
+  "existing_tests": {
+    "baseline_status": "PASSED",
+    "candidate_status": "PASSED",
+    "command_ids": [
+      "cmd-baseline-existing-tests",
+      "cmd-candidate-existing-tests"
+    ],
+    "status": "PASSED"
+  },
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "rounding",
+        "description": "Change intermediate rounding from Math.round to Math.trunc",
+        "detected": true,
+        "difference_count": 2,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "552b820776f01dc5964e8337310f66d35598dc48c7fdc0368dbea62251c67da7",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "module/rounding"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "discount-order",
+        "description": "Apply fixed coupon before percentage loyalty discount",
+        "detected": true,
+        "difference_count": 2,
+        "evidence": [
+          "cmd-falsification-control-1-guard",
+          "falsification.control-1.results.jsonl"
+        ],
+        "mutation_hash": "860e93aa2e10d746c89bf6c0ba4117abbe79e8aec9b1505a23fadef3fe45a39d",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "module/discount-order"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "implicit-default",
+        "description": "Change the implicit default quantity from one to two",
+        "detected": true,
+        "difference_count": 2,
+        "evidence": [
+          "cmd-falsification-control-2-guard",
+          "falsification.control-2.results.jsonl"
+        ],
+        "mutation_hash": "93a17e422e1e0ea86823669065529f33233afe7424733d4553bd01c907acff17",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "module/implicit-default"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "error-format",
+        "description": "Change the public validation error message",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-3-guard",
+          "falsification.control-3.results.jsonl"
+        ],
+        "mutation_hash": "505cca40c72def8a9533c4efada2878f6c96602d024ad332378caf9ebb622f0d",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "module/error-format"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "guard": {
+    "cases_sha256": "2f69d28e413c2960732079c81f2bc5c57231f50487d44235afdc2040d739dca5",
+    "frozen": true,
+    "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+    "harness_version": "1.0",
+    "history": [],
+    "valid": true
+  },
+  "intentional_changes": [],
+  "language": "en",
+  "limitations": [
+    "The synthetic demo intentionally has no initial characterization tests."
+  ],
+  "project": {
+    "git": {
+      "dirty": null,
+      "head": null,
+      "present": false
+    },
+    "node_version": "26.13.1",
+    "package_manager": "npm",
+    "python_version": "3.12.10",
+    "root": "."
+  },
+  "residual_risks": [
+    "Conclusions are limited to executed cases and selected public boundaries."
+  ],
+  "run_id": "node_module",
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

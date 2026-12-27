@@ -1,0 +1,137 @@
+{
+  "cases": {
+    "baseline_executed": 4,
+    "candidate_executed": 4,
+    "missing": [],
+    "planned": 4,
+    "unstable": []
+  },
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "cli/discount-order",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "cli/error-format",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "cli/implicit-default",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    },
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "cli/rounding",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "rounding",
+        "description": "Change intermediate rounding from Math.round to Math.trunc",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "678f88d253feb4b692e32544563b0fc58de0f8f5fdbda74840bc296efc7aa224",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "cli/rounding"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "discount-order",
+        "description": "Apply fixed coupon before percentage loyalty discount",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-1-guard",
+          "falsification.control-1.results.jsonl"
+        ],
+        "mutation_hash": "148d440e4465c8f8e8f02589ee60d2a84f3d7506067a0b7532b947e29638c9b8",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "cli/discount-order"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "implicit-default",
+        "description": "Change the implicit default quantity from one to two",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-2-guard",
+          "falsification.control-2.results.jsonl"
+        ],
+        "mutation_hash": "c723f8e48842c6a30ca935184f78e7d2ef0973f11251e4cb1037eefad7c22737",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "cli/implicit-default"
+        ]
+      },
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "error-format",
+        "description": "Change the public validation error message",
+        "detected": true,
+        "difference_count": 1,
+        "evidence": [
+          "cmd-falsification-control-3-guard",
+          "falsification.control-3.results.jsonl"
+        ],
+        "mutation_hash": "8d7637b878148c9f43a8bc33f8efae22009e199a56333ce27ab8c4bed5a1a7df",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "cli/error-format"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "limitations": [
+    "The synthetic demo intentionally has no initial characterization tests."
+  ],
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

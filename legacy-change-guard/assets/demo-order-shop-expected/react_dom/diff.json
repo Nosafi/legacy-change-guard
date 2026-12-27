@@ -1,0 +1,50 @@
+{
+  "cases": {
+    "baseline_executed": 1,
+    "candidate_executed": 1,
+    "missing": [],
+    "planned": 1,
+    "unstable": []
+  },
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "dom/after-event",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "dom-after-event",
+        "description": "Increment DOM quantity by two after a click",
+        "detected": true,
+        "difference_count": 10,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "f048fa727487989298c875ad93e626e15ca4b5fe8c591d93d09e47d45bbee2d6",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "dom/after-event"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "limitations": [
+    "The synthetic demo intentionally has no initial characterization tests."
+  ],
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

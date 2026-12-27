@@ -1,0 +1,56 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-pkdxb_i6\\project\\.legacy-change-guard\\runs\\node_module\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4006ms)
+вњ” module/rounding (1082.1356ms)
+вњ” module/discount-order (1072.5052ms)
+вњ– module/implicit-default (1065.2719ms)
+вњ” module/error-format (1022.8878ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4297.6376
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-pkdxb_i6\project\.legacy-change-guard\runs\node_module\guard\guard.test.mjs:171:3
+вњ– module/implicit-default (1065.2719ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for module/implicit-default
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+          loyaltyDiscount: 0,
+  +       subtotal: 20,
+  +       total: 24
+  -       subtotal: 10,
+  -       total: 12
+        }
+      },
+      output_files: [],
+      stderr: '',
+      stdout: ''
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

@@ -1,0 +1,14 @@
+exit_code: 0
+--- stdout ---
+в„№ tests 0
+в„№ suites 0
+в„№ pass 0
+в„№ fail 0
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 9.1363
+
+--- stderr ---
+npm notice run demo-order-shop@1.0.0 test
+npm notice run node --test

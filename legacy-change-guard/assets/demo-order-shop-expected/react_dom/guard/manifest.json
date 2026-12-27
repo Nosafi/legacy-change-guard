@@ -1,0 +1,23 @@
+{
+  "case_sha256": {
+    "dom/after-event": "89a805612e7229f54804ad98271b229b05e9538c0acd016555417b0fcda9774b"
+  },
+  "cases_file_sha256": "1ee6ba2c311186b9896e2bc4668953e40971b3023416bea55f7941c1b4dd8ba8",
+  "dom_environment": {
+    "dom_library": "jsdom",
+    "dom_version": "24.1.3",
+    "react_dom_version": "18.3.1",
+    "react_version": "18.3.1"
+  },
+  "expected_results": false,
+  "guard_files_sha256": {
+    "case-runner.mjs": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e",
+    "guard.test.mjs": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963",
+    "mock-bootstrap.mjs": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+  },
+  "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+  "harness_version": "1.0",
+  "node_args": [],
+  "planned_cases": 1,
+  "schema_version": "1.0"
+}

@@ -1,0 +1,116 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-kz6uvc6o\\project\\.legacy-change-guard\\runs\\react_dom\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4089ms)
+вњ– dom/after-event (3977.4075ms)
+в„№ tests 2
+в„№ suites 0
+в„№ pass 1
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4063.7692
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-kz6uvc6o\project\.legacy-change-guard\runs\react_dom\guard\guard.test.mjs:171:3
+вњ– dom/after-event (3977.4075ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for dom/after-event
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: {
+        after_events: [
+          {
+            index: 0,
+  ...
+                  attributes: {
+  +                 'data-total': '36',
+  -                 'data-total': '24',
+                    id: 'order-panel'
+                  },
+                  children: [
+                    {
+                      attributes: {
+  +                     'data-quantity': '3',
+  -                     'data-quantity': '2',
+                        id: 'order-button',
+                        type: 'button'
+                      },
+                      children: [],
+                      state: {
+  ...
+                      tag: 'span',
+  +                   text: 'Quantity: 3; Total: 36'
+  -                   text: 'Quantity: 2; Total: 24'
+                    }
+                  ],
+                  state: {},
+                  tag: 'section',
+  +               text: 'Add orderQuantity: 3; Total: 36'
+  -               text: 'Add orderQuantity: 2; Total: 24'
+                }
+              ],
+              state: {},
+              tag: 'div',
+  +           text: 'Add orderQuantity: 3; Total: 36'
+  -           text: 'Add orderQuantity: 2; Total: 24'
+            },
+            target: '#order-button',
+            type: 'click'
+          },
+          {
+  ...
+                  attributes: {
+  +                 'data-total': '60',
+  -                 'data-total': '36',
+                    id: 'order-panel'
+                  },
+                  children: [
+                    {
+                      attributes: {
+  +                     'data-quantity': '5',
+  -                     'data-quantity': '3',
+                        id: 'order-button',
+                        type: 'button'
+                      },
+                      children: [],
+                      state: {
+  ...
+                      tag: 'span',
+  +                   text: 'Quantity: 5; Total: 60'
+  -                   text: 'Quantity: 3; Total: 36'
+                    }
+                  ],
+                  state: {},
+                  tag: 'section',
+  +               text: 'Add orderQuantity: 5; Total: 60'
+  -               text: 'Add orderQuantity: 3; Total: 36'
+                }
+              ],
+              state: {},
+              tag: 'div',
+  +           text: 'Add orderQuantity: 5; Total: 60'
+  -           text: 'Add orderQuantity: 3; Total: 36'
+            },
+            target: '#order-button',
+            type: 'click'
+          }
+        ],
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'none', value: null }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: { initial: [Object], after_events: [Array], cleanup: [Object] } },
+    expected: { outcome: { type: 'none', value: null }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: { initial: [Object], after_events: [Array], cleanup: [Object] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

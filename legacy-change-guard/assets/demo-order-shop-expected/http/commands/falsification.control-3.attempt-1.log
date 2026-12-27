@@ -1,0 +1,53 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-lew45h6i\\project\\.legacy-change-guard\\runs\\http\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.3838ms)
+вњ” http/rounding (1035.6753ms)
+вњ” http/discount-order (1041.5ms)
+вњ” http/implicit-default (1009.5638ms)
+вњ– http/error-format (1003.1808ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4143.5403
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-lew45h6i\project\.legacy-change-guard\runs\http\guard\guard.test.mjs:171:3
+вњ– http/error-format (1003.1808ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for http/error-format
+  + actual - expected
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: {
+        body: {
+          error: {
+            code: 'E_PRICE',
+  +         message: 'invalid price',
+  -         message: 'price must be a finite non-negative number',
+            name: 'OrderError'
+          }
+        },
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'none', value: null }, stdout: '', stderr: '', exit_code: null, output_files: [], http: { method: 'POST', path: '/order', status: 422, headers: [Object], body: [Object] }, dom: null },
+    expected: { outcome: { type: 'none', value: null }, stdout: '', stderr: '', exit_code: null, output_files: [], http: { method: 'POST', path: '/order', status: 422, headers: [Object], body: [Object] }, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

@@ -215,8 +215,9 @@ def _run_guard_direct(
         return_code = 124
         timed_out = True
 
+    display_command = ["node", "--test", f".legacy-change-guard/runs/{run.name}/guard/guard.test.mjs"]
     log_path.write_text(
-        f"command: {json.dumps(command, ensure_ascii=False)}\nexit_code: {return_code}\n"
+        f"command: {json.dumps(display_command, ensure_ascii=False)}\nexit_code: {return_code}\n"
         f"timed_out: {str(timed_out).lower()}\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}",
         encoding="utf-8",
         newline="\n",

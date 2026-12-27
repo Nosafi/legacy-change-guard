@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "run_id": "react_dom",
+  "side": "falsification",
+  "attempt": 1,
+  "planned_cases": 1,
+  "actual_cases": 1,
+  "completed_cases": 1,
+  "failed_cases": 0,
+  "timeout_cases": 0
+}

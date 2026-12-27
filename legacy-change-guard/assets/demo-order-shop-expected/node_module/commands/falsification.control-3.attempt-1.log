@@ -1,0 +1,54 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-pkdxb_i6\\project\\.legacy-change-guard\\runs\\node_module\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4129ms)
+вњ” module/rounding (980.8768ms)
+вњ” module/discount-order (1148.1539ms)
+вњ” module/implicit-default (1149.6902ms)
+вњ– module/error-format (1136.3688ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4484.957
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-pkdxb_i6\project\.legacy-change-guard\runs\node_module\guard\guard.test.mjs:171:3
+вњ– module/error-format (1136.3688ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for module/error-format
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+          code: 'E_PRICE',
+  +       message: 'invalid price',
+  -       message: 'price must be a finite non-negative number',
+          name: 'OrderError',
+          properties: {}
+        }
+      },
+      output_files: [],
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'throw', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'throw', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

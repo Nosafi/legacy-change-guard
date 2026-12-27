@@ -1,0 +1,79 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-p2cikart\\project\\.legacy-change-guard\\runs\\cli\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4172ms)
+вњ– cli/rounding (1046.6108ms)
+вњ– cli/discount-order (1131.1675ms)
+вњ” cli/implicit-default (1056.2447ms)
+вњ” cli/error-format (1087.8463ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 3
+в„№ fail 2
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4375.4765
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-p2cikart\project\.legacy-change-guard\runs\cli\guard\guard.test.mjs:171:3
+вњ– cli/rounding (1046.6108ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for cli/rounding
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: 0,
+      http: null,
+      outcome: {
+  ...
+      stderr: 'order:created\n',
+  +   stdout: '{"subtotal":19.99,"loyaltyDiscount":0,"couponDiscount":0,"total":23.97,"currency":"USD"}\n'
+  -   stdout: '{"subtotal":20,"loyaltyDiscount":0,"couponDiscount":0,"total":24,"currency":"USD"}\n'
+    }
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'none', value: null }, stdout: '{"subtotal":19.99,"loyaltyDiscount":0,"couponDiscount":0,"total":23.97,"currency":"USD"}\n', stderr: 'order:created\n', exit_code: 0, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'none', value: null }, stdout: '{"subtotal":20,"loyaltyDiscount":0,"couponDiscount":0,"total":24,"currency":"USD"}\n', stderr: 'order:created\n', exit_code: 0, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\lcg-order-demo-p2cikart\project\.legacy-change-guard\runs\cli\guard\guard.test.mjs:171:3
+вњ– cli/discount-order (1131.1675ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for cli/discount-order
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: 0,
+      http: null,
+      outcome: {
+  ...
+      stderr: 'order:created\n',
+  +   stdout: '{"subtotal":59.97,"loyaltyDiscount":5.99,"couponDiscount":5,"total":58.77,"currency":"USD"}\n'
+  -   stdout: '{"subtotal":59.97,"loyaltyDiscount":6,"couponDiscount":5,"total":58.76,"currency":"USD"}\n'
+    }
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'none', value: null }, stdout: '{"subtotal":59.97,"loyaltyDiscount":5.99,"couponDiscount":5,"total":58.77,"currency":"USD"}\n', stderr: 'order:created\n', exit_code: 0, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'none', value: null }, stdout: '{"subtotal":59.97,"loyaltyDiscount":6,"couponDiscount":5,"total":58.76,"currency":"USD"}\n', stderr: 'order:created\n', exit_code: 0, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

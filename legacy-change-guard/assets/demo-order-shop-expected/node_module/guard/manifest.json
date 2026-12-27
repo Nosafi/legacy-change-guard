@@ -1,0 +1,21 @@
+{
+  "case_sha256": {
+    "module/discount-order": "87d62c3655d23100b6d111c3a3ba8fb98481e842828ac1da13ca6ebd6320edf3",
+    "module/error-format": "3f958bed93e847c5fef4f76a04cdf70d2df4b51fa652fe0150899bf131215446",
+    "module/implicit-default": "26ab984ebd91ea04fa0e00e26801eb7a9f6e48c5dd3bba9c181e59114c3bd1ce",
+    "module/rounding": "b11880260e8bd3fcd5d85b513005e09a77e19c60295bbe2a832a48e001a153c9"
+  },
+  "cases_file_sha256": "2f69d28e413c2960732079c81f2bc5c57231f50487d44235afdc2040d739dca5",
+  "dom_environment": null,
+  "expected_results": false,
+  "guard_files_sha256": {
+    "case-runner.mjs": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e",
+    "guard.test.mjs": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963",
+    "mock-bootstrap.mjs": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+  },
+  "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+  "harness_version": "1.0",
+  "node_args": [],
+  "planned_cases": 4,
+  "schema_version": "1.0"
+}

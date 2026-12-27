@@ -1,0 +1,19 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-lew45h6i\\project\\.legacy-change-guard\\runs\\http\\guard\\guard.test.mjs"]
+exit_code: 0
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4107ms)
+вњ” http/rounding (924.9953ms)
+вњ” http/discount-order (1044.8817ms)
+вњ” http/implicit-default (1011.525ms)
+вњ” http/error-format (1138.328ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 5
+в„№ fail 0
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4173.1932
+
+--- stderr ---

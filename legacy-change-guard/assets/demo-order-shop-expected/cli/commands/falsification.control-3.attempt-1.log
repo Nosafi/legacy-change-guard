@@ -1,0 +1,51 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-p2cikart\\project\\.legacy-change-guard\\runs\\cli\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.3991ms)
+вњ” cli/rounding (983.0799ms)
+вњ” cli/discount-order (1064.569ms)
+вњ” cli/implicit-default (1515.2885ms)
+вњ– cli/error-format (1190.5726ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 4
+в„№ fail 1
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 4807.7585
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-p2cikart\project\.legacy-change-guard\runs\cli\guard\guard.test.mjs:171:3
+вњ– cli/error-format (1190.5726ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for cli/error-format
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: 2,
+      http: null,
+      outcome: {
+  ...
+      output_files: [],
+  +   stderr: '{"name":"OrderError","message":"invalid price","code":"E_PRICE"}\n',
+  -   stderr: '{"name":"OrderError","message":"price must be a finite non-negative number","code":"E_PRICE"}\n',
+      stdout: ''
+    }
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'none', value: null }, stdout: '', stderr: '{"name":"OrderError","message":"invalid price","code":"E_PRICE"}\n', exit_code: 2, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'none', value: null }, stdout: '', stderr: '{"name":"OrderError","message":"price must be a finite non-negative number","code":"E_PRICE"}\n', exit_code: 2, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

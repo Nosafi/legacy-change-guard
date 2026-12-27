@@ -1,0 +1,269 @@
+{
+  "approvals": [],
+  "artifacts": [
+    {
+      "path": "baseline.results.jsonl",
+      "required": true,
+      "sha256": "1ec76e9f351dc0d8f4ce6ab131a08221f10f1ba371ef7206c6e5d8ace76912dd"
+    },
+    {
+      "path": "candidate.results.jsonl",
+      "required": true,
+      "sha256": "874665b0b297d92c2b8b6f014e70544d8dd974ff2112aa060c0aef68019470b9"
+    },
+    {
+      "path": "cases.jsonl",
+      "required": true,
+      "sha256": "1ee6ba2c311186b9896e2bc4668953e40971b3023416bea55f7941c1b4dd8ba8"
+    },
+    {
+      "path": "commands/baseline.attempt-1.log",
+      "required": true,
+      "sha256": "02425e68b4397fcc61c21d7565559ef5cbfed82750222027580f5be77150b18b"
+    },
+    {
+      "path": "commands/baseline.existing-tests.log",
+      "required": true,
+      "sha256": "83ca3a0176dec5876f10423ffa526adc688cece161e7c257afec704222ffd0bd"
+    },
+    {
+      "path": "commands/candidate.attempt-1.log",
+      "required": true,
+      "sha256": "92cc925c773cfd9d89d9be6b9cd681a7f7e711db747d3e087d668ea660110e47"
+    },
+    {
+      "path": "commands/candidate.existing-tests.log",
+      "required": true,
+      "sha256": "21ca2cbedaf0ede84e8b3efd70b45503e82c74e926bd79dcc78e931948f853d1"
+    },
+    {
+      "path": "commands/falsification.attempt-1.log",
+      "required": true,
+      "sha256": "61e6d80bf95c14628c3c45476ded93c06776fd8c9ef598f1b34afebfe3b16671"
+    },
+    {
+      "path": "diff.json",
+      "required": true,
+      "sha256": "811fd6ae0e1dd3597e937792543c7ec93a2a3f3fa607ef5339f80a8b18973b13"
+    },
+    {
+      "path": "expected.results.jsonl",
+      "required": true,
+      "sha256": "1ec76e9f351dc0d8f4ce6ab131a08221f10f1ba371ef7206c6e5d8ace76912dd"
+    },
+    {
+      "path": "falsification.results.jsonl",
+      "required": true,
+      "sha256": "042b6bea323fcf80b8899a74538cb7bf66eef21c5367d2ed2e612b1b07df3cb6"
+    },
+    {
+      "path": "guard/case-runner.mjs",
+      "required": true,
+      "sha256": "57b5046dd79c694648083a3ac85bff0893a8ed9fda2ffb02de4c0ad2d50d621e"
+    },
+    {
+      "path": "guard/guard.test.mjs",
+      "required": true,
+      "sha256": "d53e7b54354df52ee53864fc75ce91fe59effcab81f9f9b450959271c095b963"
+    },
+    {
+      "path": "guard/manifest.json",
+      "required": true,
+      "sha256": "c9e7cce7cb21ca21008f736080d0669f4001b21c79f2e48bf04897aeeb7bc7ae"
+    },
+    {
+      "path": "guard/mock-bootstrap.mjs",
+      "required": true,
+      "sha256": "db59d8394175e4c1195b49624fd5debf757f6e7624eb4325a3be46a12998db37"
+    },
+    {
+      "path": "report.md",
+      "required": true,
+      "sha256": "fb2872e72558221ebcd73a6b27d81c7f404b01ae8d78357b91f67b11d4415585"
+    }
+  ],
+  "baseline": {
+    "created_at": "2026-12-27T15:03:43.396790Z",
+    "immutable_copy": true,
+    "includes_uncommitted": false,
+    "source": "working_tree",
+    "tree_hash": "ec5dee21814ef38c27663725b145a87a1b46b191a6ec1913353e4118c023d56f"
+  },
+  "candidate": {
+    "tree_hash": "ec5dee21814ef38c27663725b145a87a1b46b191a6ec1913353e4118c023d56f"
+  },
+  "cases": {
+    "baseline_executed": 1,
+    "candidate_executed": 1,
+    "missing": [],
+    "planned": 1,
+    "unstable": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/react_dom/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5110,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-baseline-guard",
+      "log": "commands/baseline.attempt-1.log",
+      "purpose": "guard",
+      "side": "baseline",
+      "started_at": "2026-12-27T15:03:43.397790Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 1187,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-baseline-existing-tests",
+      "log": "commands/baseline.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "baseline",
+      "started_at": "2026-12-27T15:03:48.511285Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/react_dom/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 5078,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 1,
+      "id": "cmd-falsification-guard",
+      "log": "commands/falsification.attempt-1.log",
+      "purpose": "falsification",
+      "side": "falsification",
+      "started_at": "2026-12-27T15:03:50.324283Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        ".legacy-change-guard/runs/react_dom/guard/guard.test.mjs"
+      ],
+      "cwd": ".",
+      "duration_ms": 4953,
+      "env": {
+        "TZ": "UTC"
+      },
+      "exit_code": 0,
+      "id": "cmd-candidate-guard",
+      "log": "commands/candidate.attempt-1.log",
+      "purpose": "guard",
+      "side": "candidate",
+      "started_at": "2026-12-27T15:03:55.635111Z",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "cwd": ".",
+      "duration_ms": 1219,
+      "env": {},
+      "exit_code": 0,
+      "id": "cmd-candidate-existing-tests",
+      "log": "commands/candidate.existing-tests.log",
+      "purpose": "existing_tests",
+      "side": "candidate",
+      "started_at": "2026-12-27T15:04:00.597541Z",
+      "timed_out": false
+    }
+  ],
+  "comparisons": [
+    {
+      "attempts": {
+        "baseline": [
+          1
+        ],
+        "candidate": [
+          1
+        ]
+      },
+      "case_id": "dom/after-event",
+      "differences": [],
+      "status": "OBSERVED_EQUIVALENT"
+    }
+  ],
+  "created_at": "2026-12-27T15:04:01.822531Z",
+  "existing_tests": {
+    "baseline_status": "PASSED",
+    "candidate_status": "PASSED",
+    "command_ids": [
+      "cmd-baseline-existing-tests",
+      "cmd-candidate-existing-tests"
+    ],
+    "status": "PASSED"
+  },
+  "falsification": {
+    "controls": [
+      {
+        "comparison_status": "REGRESSION_DETECTED",
+        "control_id": "dom-after-event",
+        "description": "Increment DOM quantity by two after a click",
+        "detected": true,
+        "difference_count": 10,
+        "evidence": [
+          "cmd-falsification-guard",
+          "falsification.results.jsonl"
+        ],
+        "mutation_hash": "f048fa727487989298c875ad93e626e15ca4b5fe8c591d93d09e47d45bbee2d6",
+        "status": "DETECTED",
+        "target_case_ids": [
+          "dom/after-event"
+        ]
+      }
+    ],
+    "required": true
+  },
+  "guard": {
+    "cases_sha256": "1ee6ba2c311186b9896e2bc4668953e40971b3023416bea55f7941c1b4dd8ba8",
+    "frozen": true,
+    "guard_sha256": "e6fa88fb3c7dfb86b01b2ca6451992edb92b3e061382ca967177e76524cc7b67",
+    "harness_version": "1.0",
+    "history": [],
+    "valid": true
+  },
+  "intentional_changes": [],
+  "language": "en",
+  "limitations": [
+    "The synthetic demo intentionally has no initial characterization tests."
+  ],
+  "project": {
+    "git": {
+      "dirty": null,
+      "head": null,
+      "present": false
+    },
+    "node_version": "26.13.1",
+    "package_manager": "npm",
+    "python_version": "3.12.10",
+    "root": "."
+  },
+  "residual_risks": [
+    "Conclusions are limited to executed cases and selected public boundaries."
+  ],
+  "run_id": "react_dom",
+  "schema_version": "1.0",
+  "status": "OBSERVED_EQUIVALENT"
+}

@@ -1,0 +1,92 @@
+command: ["node", "--test", "<TEMP>\\lcg-order-demo-pkdxb_i6\\project\\.legacy-change-guard\\runs\\node_module\\guard\\guard.test.mjs"]
+exit_code: 1
+timed_out: false
+--- stdout ---
+вњ” guard has planned cases (0.4642ms)
+вњ– module/rounding (1198.3558ms)
+вњ– module/discount-order (1295.5488ms)
+вњ” module/implicit-default (1281.789ms)
+вњ” module/error-format (1338.264ms)
+в„№ tests 5
+в„№ suites 0
+в„№ pass 3
+в„№ fail 2
+в„№ cancelled 0
+в„№ skipped 0
+в„№ todo 0
+в„№ duration_ms 5190.7523
+
+вњ– failing tests:
+
+test at ..\..\lcg-order-demo-pkdxb_i6\project\.legacy-change-guard\runs\node_module\guard\guard.test.mjs:171:3
+вњ– module/rounding (1198.3558ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for module/rounding
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+          loyaltyDiscount: 0,
+  +       subtotal: 19.99,
+  +       total: 23.97
+  -       subtotal: 20,
+  -       total: 24
+        }
+      },
+      output_files: [],
+      stderr: '',
+      stdout: ''
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\lcg-order-demo-pkdxb_i6\project\.legacy-change-guard\runs\node_module\guard\guard.test.mjs:171:3
+вњ– module/discount-order (1295.5488ms)
+  AssertionError [ERR_ASSERTION]: observed behavior differs for module/discount-order
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      dom: null,
+      exit_code: null,
+      http: null,
+      outcome: {
+  ...
+          currency: 'USD',
+  +       loyaltyDiscount: 5.99,
+  -       loyaltyDiscount: 6,
+          subtotal: 59.97,
+  +       total: 58.77
+  -       total: 58.76
+        }
+      },
+      output_files: [],
+      stderr: '',
+      stdout: ''
+  
+      at TestContext.<anonymous> (<TEMP>/<run>)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    expected: { outcome: { type: 'return', value: [Object] }, stdout: '', stderr: '', exit_code: null, output_files: [], http: null, dom: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---
