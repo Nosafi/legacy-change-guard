@@ -178,8 +178,16 @@ def validate_evidence(
         approval.get("id") for approval in evidence["approvals"]
         if isinstance(approval, dict) and isinstance(approval.get("id"), str)
     }
+    used_intentional_ids = {
+        difference.get("intentional_change_id")
+        for comparison in evidence["comparisons"] if isinstance(comparison, dict)
+        for difference in comparison.get("differences", [])
+        if isinstance(difference, dict) and difference.get("intentional_change_id")
+    }
     for change in evidence["intentional_changes"]:
-        if not isinstance(change, dict) or change.get("approval_id") not in approval_ids:
+        if not isinstance(change, dict):
+            issues.append("invalid intentional change entry")
+        elif change.get("id") in used_intentional_ids and change.get("approval_id") not in approval_ids:
             issues.append(f"intentional change lacks a recorded approval: {change}")
 
     comparison = None

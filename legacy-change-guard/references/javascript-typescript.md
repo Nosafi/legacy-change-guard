@@ -113,7 +113,7 @@ python3 scripts/workflow.py prepare \
   --mutation /path/to/mutation.json
 ```
 
-The mutation JSON contains `control_id`, `description`, project-relative `path`, exact-once `find`/`replace`, and `target_case_ids`. It is applied only to an external baseline copy. Prepare runs baseline, existing tests separately, and falsification, then freezes expected results and writes evidence. `guard-only` stops with `NOT_RUN`; `read-only` evaluates an existing diff without source approval.
+The mutation JSON contains a mutation object or a non-empty array of independent mutations. Each contains `control_id`, `description`, project-relative `path`, exact-once `find`/`replace`, and `target_case_ids`. Mutations are applied only to external baseline copies and have separate results/logs. Every targeted case must show a comparer-detected difference; a missed control makes the guard `GUARD_UNPROVEN`. Prepare runs baseline, existing tests separately, and all falsification controls, then freezes expected results and writes evidence. `guard-only` stops with `NOT_RUN`; `read-only` evaluates an existing diff without source approval.
 
 For `full`, show the evidence and proposed source plan to the user. Only after explicit user approval record it:
 
@@ -129,6 +129,10 @@ python3 scripts/workflow.py approve \
 Apply the approved source edit outside the workflow, then run `python3 scripts/workflow.py candidate --run-dir <path>`. The candidate gate compares the actual source diff with baseline and rejects changes before approval, out-of-scope files, existing-test edits, and package/lockfile changes without separate `dependency_install` or `lockfile` approval. It never installs dependencies or performs Git mutations.
 
 Use `decline --reason <text>` when the user rejects a later step. Baseline and evidence are preserved and no candidate runs. Any frozen guard/cases/expected-results modification is recorded in guard history and produces `GUARD_UNPROVEN`. Existing tests run separately in disposable copies; a previously passing suite that fails on candidate is `REGRESSION_DETECTED` even when observations match.
+
+For intentional differences, pass `--intentional-changes <json>` during prepare. Every entry needs `id`, `description`, `approval_id`, `case_ids`, and exact diff `paths`. Pending declarations are shown to the user, but candidate cannot execute until each required approval is recorded. Use `approve --action intentional_diff --approval-id <id> --scope <description>` (including read-only mode). An approved path never masks adjacent differences.
+
+After an `INCONCLUSIVE` comparison, `retry --run-dir <path> --attempt <n> --reason <text>` repeats baseline and candidate with the same attempt number, appends expected/results/logs, and preserves all earlier attempts. The candidate source hash must be unchanged. A retry cannot erase an earlier timeout, failure, regression, or unstable result and cannot turn simple repetition into automatic success.
 
 ## Local HTTP contracts
 

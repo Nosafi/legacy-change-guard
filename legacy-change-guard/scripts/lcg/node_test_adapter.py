@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -142,7 +143,10 @@ def _run_guard_direct(
     attempt: int = 1,
     append: bool = False,
     timeout_seconds: float | None = None,
+    artifact_id: str | None = None,
 ) -> dict[str, Any]:
+    if artifact_id is not None and not re.fullmatch(r"[A-Za-z0-9._-]+", artifact_id):
+        raise ValueError("artifact_id must contain only letters, digits, dot, underscore, and hyphen")
     if side not in SIDES:
         raise ValueError(f"side must be one of {SIDES}")
     if attempt < 1:
@@ -158,11 +162,12 @@ def _run_guard_direct(
     if not node:
         raise RuntimeError("Node.js is required to execute node:test guards")
 
-    results_path = run / f"{side}.results.jsonl"
+    artifact_stem = side if artifact_id is None else f"{side}.{artifact_id}"
+    results_path = run / f"{artifact_stem}.results.jsonl"
     if results_path.exists() and not append:
         raise FileExistsError(f"refusing to overwrite results: {results_path}")
-    summary_path = run / f"{side}.summary.json"
-    log_path = run / "commands" / f"{side}.attempt-{attempt}.log"
+    summary_path = run / f"{artifact_stem}.summary.json"
+    log_path = run / "commands" / f"{artifact_stem}.attempt-{attempt}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     environment = os.environ.copy()
     environment.update({
@@ -172,6 +177,7 @@ def _run_guard_direct(
         "LCG_SIDE": side,
         "LCG_ATTEMPT": str(attempt),
         "LCG_APPEND": "1" if append else "0",
+        "LCG_ARTIFACT_STEM": artifact_stem,
     })
     command = [node, "--test", str(guard_script)]
     cases = read_jsonl(run / "cases.jsonl")
@@ -255,6 +261,7 @@ def run_guard(
     attempt: int = 1,
     append: bool = False,
     timeout_seconds: float | None = None,
+    artifact_id: str | None = None,
 ) -> dict[str, Any]:
     source = Path(project_root).resolve()
     before = inventory_repository(source)["source_tree_sha256"]
@@ -268,6 +275,7 @@ def run_guard(
             attempt=attempt,
             append=append,
             timeout_seconds=timeout_seconds,
+            artifact_id=artifact_id,
         )
     after = inventory_repository(source)["source_tree_sha256"]
     result["source_tree_sha256_before"] = before

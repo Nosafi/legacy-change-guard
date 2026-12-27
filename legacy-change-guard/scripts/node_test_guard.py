@@ -27,6 +27,7 @@ def main() -> int:
     run.add_argument("--attempt", type=int, default=1)
     run.add_argument("--append", action="store_true", help="Append another attempt instead of refusing existing results.")
     run.add_argument("--timeout-seconds", type=float)
+    run.add_argument("--artifact-id", help="Optional suffix for independent falsification artifacts.")
     args = parser.parse_args()
 
     if args.command == "generate":
@@ -61,6 +62,7 @@ def main() -> int:
         attempt=args.attempt,
         append=args.append,
         timeout_seconds=args.timeout_seconds,
+        artifact_id=args.artifact_id,
     )
     printable = {key: value for key, value in result.items() if key not in {"stdout", "stderr"}}
     print(json.dumps(printable, ensure_ascii=False, indent=2, sort_keys=True))

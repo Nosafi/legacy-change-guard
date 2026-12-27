@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from lcg.workflow import approve, candidate, decline, load_state, prepare
+from lcg.workflow import approve, candidate, decline, load_state, prepare, retry
 
 
 def _print(value) -> None:
@@ -29,13 +29,17 @@ def main() -> int:
     start.add_argument("--intentional-changes")
     permit = commands.add_parser("approve")
     permit.add_argument("--run-dir", required=True)
-    permit.add_argument("--action", required=True, choices=("source_edit", "dependency_install", "lockfile"))
+    permit.add_argument("--action", required=True, choices=("source_edit", "dependency_install", "lockfile", "intentional_diff"))
     permit.add_argument("--approval-id", required=True)
     permit.add_argument("--scope", required=True)
-    permit.add_argument("--files", nargs="+", required=True)
+    permit.add_argument("--files", nargs="*", default=[])
     permit.add_argument("--command", dest="approval_command")
     evaluate = commands.add_parser("candidate")
     evaluate.add_argument("--run-dir", required=True)
+    again = commands.add_parser("retry")
+    again.add_argument("--run-dir", required=True)
+    again.add_argument("--attempt", type=int, required=True)
+    again.add_argument("--reason", required=True)
     stop = commands.add_parser("decline")
     stop.add_argument("--run-dir", required=True)
     stop.add_argument("--reason", required=True)
@@ -73,6 +77,10 @@ def main() -> int:
             return 0 if result["status"] == "AWAITING_SOURCE_APPROVAL" else 1
         if args.command == "candidate":
             result = candidate(args.run_dir)
+            _print(result)
+            return 0 if result["status"] == "OBSERVED_EQUIVALENT" else 1
+        if args.command == "retry":
+            result = retry(args.run_dir, attempt=args.attempt, reason=args.reason)
             _print(result)
             return 0 if result["status"] == "OBSERVED_EQUIVALENT" else 1
         if args.command == "decline":

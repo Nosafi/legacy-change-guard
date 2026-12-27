@@ -20,7 +20,7 @@ from .execution import (
     copy_project,
     create_baseline_snapshot,
 )
-from .falsification import create_falsification_copy, load_mutation
+from .falsification import create_falsification_copy, load_mutations
 from .inventory import inventory_repository
 from .js_ts_preflight import run_preflight
 from .node_test_adapter import generate_guard, run_guard
@@ -136,13 +136,31 @@ def _check_guard_integrity(state: dict[str, Any]) -> bool:
     return False
 
 
-def _execute_guard(state: dict[str, Any], project_root: Path, side: str) -> dict[str, Any]:
+def _execute_guard(
+    state: dict[str, Any],
+    project_root: Path,
+    side: str,
+    *,
+    attempt: int = 1,
+    append: bool = False,
+    artifact_id: str | None = None,
+) -> dict[str, Any]:
     started = _now()
     clock = time.monotonic()
-    result = run_guard(project_root, state["run_dir"], side, run_id=state["run_id"])
+    result = run_guard(
+        project_root,
+        state["run_dir"],
+        side,
+        run_id=state["run_id"],
+        attempt=attempt,
+        append=append,
+        artifact_id=artifact_id,
+    )
     log = Path(result["log"]).relative_to(state["run_dir"]).as_posix()
+    suffix = f"-{artifact_id}" if artifact_id else ""
+    attempt_suffix = f"-attempt-{attempt}" if attempt > 1 else ""
     command = {
-        "id": f"cmd-{side}-guard",
+        "id": f"cmd-{side}{suffix}-guard{attempt_suffix}",
         "purpose": "falsification" if side == "falsification" else "guard",
         "side": side,
         "argv": ["node", "--test", f".legacy-change-guard/runs/{state['run_id']}/guard/guard.test.mjs"],
@@ -286,10 +304,12 @@ def _write_evidence(state: dict[str, Any]) -> dict[str, Any]:
     _write_json(run_dir / "diff.json", comparison)
 
     artifacts = []
-    for name in ("cases.jsonl", "expected.results.jsonl", "baseline.results.jsonl", "candidate.results.jsonl", "falsification.results.jsonl", "diff.json"):
+    for name in ("cases.jsonl", "expected.results.jsonl", "baseline.results.jsonl", "candidate.results.jsonl", "diff.json"):
         path = run_dir / name
         if path.is_file():
             artifacts.append(_artifact(path, run_dir))
+    for path in sorted(run_dir.glob("falsification*.results.jsonl")):
+        artifacts.append(_artifact(path, run_dir))
     for path in sorted((run_dir / "guard").glob("*")):
         if path.is_file():
             artifacts.append(_artifact(path, run_dir))
@@ -421,61 +441,73 @@ def prepare(
         _save_state(state)
         _run_existing_tests(state, "baseline")
 
-        mutation = load_mutation(mutation_path)
-        available_case_ids = {case["case_id"] for case in read_jsonl(run / "cases.jsonl")}
-        unknown_case_ids = set(mutation["target_case_ids"]) - available_case_ids
-        if unknown_case_ids:
-            raise ValueError(f"Falsification targets unknown cases: {sorted(unknown_case_ids)}")
-        falsification_copy = create_falsification_copy(snapshot["root"], mutation)
-        try:
-            falsification_result = _execute_guard(state, falsification_copy["root"], "falsification")
-            cases = read_jsonl(run / "cases.jsonl")
-            falsification_results = [
-                {**record, "side": "candidate"}
-                for record in read_jsonl(run / "falsification.results.jsonl")
-            ]
-            detection = compare_result_sets(
-                cases,
-                read_jsonl(run / "baseline.results.jsonl"),
-                falsification_results,
-                falsification=None,
-                guard_valid=None,
-            )
-            technical_failure = any(
-                record["execution"]["status"] != "COMPLETED"
-                for record in read_jsonl(run / "falsification.results.jsonl")
-            )
-            target_case_ids = set(falsification_copy["target_case_ids"])
-            detected = (
-                falsification_result["exit_code"] != 0
-                and not technical_failure
-                and any(
-                    comparison["case_id"] in target_case_ids
-                    and comparison["status"] == "REGRESSION_DETECTED"
-                    for comparison in detection["comparisons"]
+        mutations = load_mutations(mutation_path)
+        cases = read_jsonl(run / "cases.jsonl")
+        available_case_ids = {case["case_id"] for case in cases}
+        for index, mutation in enumerate(mutations):
+            unknown_case_ids = set(mutation["target_case_ids"]) - available_case_ids
+            if unknown_case_ids:
+                raise ValueError(f"Falsification targets unknown cases: {sorted(unknown_case_ids)}")
+            artifact_id = None if index == 0 else f"control-{index}"
+            falsification_copy = create_falsification_copy(snapshot["root"], mutation)
+            try:
+                falsification_result = _execute_guard(
+                    state, falsification_copy["root"], "falsification", artifact_id=artifact_id
                 )
-            )
-            control = {
-                "control_id": falsification_copy["control_id"],
-                "description": falsification_copy["description"],
-                "mutation_hash": falsification_copy["mutation_hash"],
-                "target_case_ids": falsification_copy["target_case_ids"],
-                "detected": detected,
-                "status": "DETECTED" if detected else "NOT_RUN" if technical_failure else "MISSED",
-                "evidence": ["cmd-falsification-guard", "falsification.results.jsonl"],
-            }
-            state["falsification"]["controls"] = [control]
-        finally:
-            shutil.rmtree(falsification_copy["root"].parent, ignore_errors=True)
+                result_path = Path(falsification_result["results"])
+                falsification_results = [
+                    {**record, "side": "candidate"}
+                    for record in read_jsonl(result_path)
+                ]
+                detection = compare_result_sets(
+                    cases,
+                    read_jsonl(run / "baseline.results.jsonl"),
+                    falsification_results,
+                    falsification=None,
+                    guard_valid=None,
+                )
+                technical_failure = any(
+                    record["execution"]["status"] != "COMPLETED"
+                    for record in read_jsonl(result_path)
+                )
+                target_case_ids = set(falsification_copy["target_case_ids"])
+                target_comparisons = [
+                    comparison for comparison in detection["comparisons"]
+                    if comparison["case_id"] in target_case_ids
+                ]
+                detected = (
+                    falsification_result["exit_code"] != 0
+                    and not technical_failure
+                    and bool(target_comparisons)
+                    and all(
+                        comparison["status"] == "REGRESSION_DETECTED"
+                        for comparison in target_comparisons
+                    )
+                )
+                suffix = f"-{artifact_id}" if artifact_id else ""
+                control = {
+                    "control_id": falsification_copy["control_id"],
+                    "description": falsification_copy["description"],
+                    "mutation_hash": falsification_copy["mutation_hash"],
+                    "target_case_ids": falsification_copy["target_case_ids"],
+                    "detected": detected,
+                    "status": "DETECTED" if detected else "NOT_RUN" if technical_failure else "MISSED",
+                    "comparison_status": detection["status"],
+                    "difference_count": sum(len(comparison["differences"]) for comparison in target_comparisons),
+                    "evidence": [f"cmd-falsification{suffix}-guard", result_path.relative_to(run).as_posix()],
+                }
+                state["falsification"]["controls"].append(control)
+            finally:
+                shutil.rmtree(falsification_copy["root"].parent, ignore_errors=True)
 
-        if control["status"] == "DETECTED":
+        if all(control["status"] == "DETECTED" for control in state["falsification"]["controls"]):
             state["guard"]["valid"] = True
             state["status"] = "NOT_RUN" if mode == "guard-only" else "AWAITING_SOURCE_APPROVAL" if mode == "full" else "AWAITING_CANDIDATE"
-        elif control["status"] == "MISSED":
+        elif any(control["status"] == "MISSED" for control in state["falsification"]["controls"]):
             state["status"] = "GUARD_UNPROVEN"
         else:
             state["status"] = "INCONCLUSIVE"
-            state["limitations"].append("Falsification control did not produce a valid completed comparison")
+            state["limitations"].append("At least one falsification control did not produce a valid completed comparison")
         _save_state(state)
         _write_evidence(state)
     except Exception:
@@ -496,14 +528,19 @@ def approve(
     files: list[str],
     command: str | None = None,
 ) -> dict[str, Any]:
-    if action not in {"source_edit", "dependency_install", "lockfile"}:
+    if action not in {"source_edit", "dependency_install", "lockfile", "intentional_diff"}:
         raise ValueError("unsupported approval action")
+    if action != "intentional_diff" and not files:
+        raise ValueError("source/dependency approvals require explicit files")
     state = load_state(run_dir)
-    if state["mode"] != "full" or state["status"] != "AWAITING_SOURCE_APPROVAL" or not state["guard"]["valid"]:
-        raise ValueError("source/dependency approval is not available before guard proof or after refusal")
+    expected_status = "AWAITING_SOURCE_APPROVAL" if state["mode"] == "full" else "AWAITING_CANDIDATE"
+    if state["status"] != expected_status or not state["guard"]["valid"]:
+        raise ValueError("approval is not available before guard proof or after refusal")
+    if state["mode"] == "read-only" and action != "intentional_diff":
+        raise ValueError("read-only mode permits only intentional_diff approvals")
     if not _check_guard_integrity(state):
         return _public_state(state)
-    if changed_source_files(state["baseline_root"], state["project_root"]):
+    if state["mode"] == "full" and changed_source_files(state["baseline_root"], state["project_root"]):
         _set_status(state, "INCONCLUSIVE", "Source changed before explicit approval")
         _write_evidence(state)
         return _public_state(state)
@@ -533,14 +570,24 @@ def decline(run_dir: str | Path, reason: str) -> dict[str, Any]:
     return _public_state(state)
 
 
+def _intentional_approval_issues(state: dict[str, Any]) -> list[str]:
+    approval_ids = {approval["id"] for approval in state["approvals"]}
+    return [
+        f"Intentional change lacks explicit approval: {change.get('id')}"
+        for change in state["intentional_changes"]
+        if change.get("approval_id") not in approval_ids
+    ]
+
+
 def _candidate_permission_issues(state: dict[str, Any], changed: list[str]) -> list[str]:
+    intentional_issues = _intentional_approval_issues(state)
     if state["mode"] == "read-only":
-        return []
+        return intentional_issues
     approvals = [item for item in state["approvals"] if item["action"] == "source_edit"]
     if not approvals:
         return ["No explicit source_edit approval was recorded"]
     approved_files = set().union(*(set(item.get("files", [])) for item in approvals))
-    issues = []
+    issues = list(intentional_issues)
     for path in changed:
         if path.startswith(("test/", "tests/", "__tests__/")) or ".test." in path or ".spec." in path:
             issues.append(f"Existing test modification is forbidden: {path}")
@@ -555,6 +602,13 @@ def _candidate_permission_issues(state: dict[str, Any], changed: list[str]) -> l
     return issues
 
 
+def _baseline_integrity(state: dict[str, Any]) -> bool:
+    return baseline_is_unchanged({
+        "root": state["baseline_root"],
+        "source_tree_sha256": state["baseline_tree_hash"],
+    })
+
+
 def candidate(run_dir: str | Path) -> dict[str, Any]:
     state = load_state(run_dir)
     if state["mode"] == "guard-only":
@@ -565,6 +619,10 @@ def candidate(run_dir: str | Path) -> dict[str, Any]:
     if not state["guard"]["valid"]:
         raise ValueError("candidate requires a proven guard")
     if not _check_guard_integrity(state):
+        return _public_state(state)
+    if not _baseline_integrity(state):
+        _set_status(state, "INCONCLUSIVE", "Baseline changed after guard proof; candidate execution is blocked")
+        _write_evidence(state)
         return _public_state(state)
     changed = changed_source_files(state["baseline_root"], state["project_root"])
     state["changed_files"] = changed
@@ -597,6 +655,76 @@ def candidate(run_dir: str | Path) -> dict[str, Any]:
     elif existing["status"] == "INCONCLUSIVE" and state["status"] in {"OBSERVED_EQUIVALENT", "INTENTIONAL_DIFF"}:
         state["status"] = "INCONCLUSIVE"
         state["limitations"].append("Existing tests do not provide a clean baseline/candidate conclusion")
+    _save_state(state)
+    _write_evidence(state)
+    return _public_state(state)
+
+
+def retry(run_dir: str | Path, *, attempt: int, reason: str) -> dict[str, Any]:
+    if attempt < 2:
+        raise ValueError("retry attempt must be at least 2")
+    state = load_state(run_dir)
+    if state["status"] != "INCONCLUSIVE":
+        raise ValueError("retries are allowed only after an INCONCLUSIVE comparison")
+    if not state["guard"]["valid"] or not state["candidate_tree_hash"]:
+        raise ValueError("retry requires an executed candidate and valid guard")
+    if not _check_guard_integrity(state):
+        return _public_state(state)
+    if not _baseline_integrity(state):
+        _set_status(state, "INCONCLUSIVE", "Baseline changed after comparison; retry is blocked")
+        _write_evidence(state)
+        return _public_state(state)
+    intentional_issues = _intentional_approval_issues(state)
+    if intentional_issues:
+        raise ValueError("; ".join(intentional_issues))
+    current_candidate_hash = inventory_repository(state["project_root"])["source_tree_sha256"]
+    if current_candidate_hash != state["candidate_tree_hash"]:
+        raise ValueError("candidate source changed after comparison; start a new candidate comparison instead of retrying")
+    run = Path(state["run_dir"])
+    candidate_results_path = run / "candidate.results.jsonl"
+    existing_attempts = {record["attempt"] for record in read_jsonl(candidate_results_path)}
+    if existing_attempts != set(range(1, attempt)):
+        raise ValueError(f"retry attempt must be {max(existing_attempts) + 1}")
+
+    _execute_guard(
+        state,
+        Path(state["baseline_root"]),
+        "baseline",
+        attempt=attempt,
+        append=True,
+    )
+    new_baseline = [
+        record for record in read_jsonl(run / "baseline.results.jsonl")
+        if record["attempt"] == attempt
+    ]
+    with (run / "expected.results.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
+        for record in new_baseline:
+            handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+    state["guard"]["expected_sha256"] = _hash(run / "expected.results.jsonl")
+    _save_state(state)
+    _execute_guard(
+        state,
+        Path(state["project_root"]),
+        "candidate",
+        attempt=attempt,
+        append=True,
+    )
+    state["candidate_tree_hash"] = inventory_repository(state["project_root"])["source_tree_sha256"]
+    comparison = compare_result_sets(
+        read_jsonl(run / "cases.jsonl"),
+        read_jsonl(run / "baseline.results.jsonl"),
+        read_jsonl(run / "candidate.results.jsonl"),
+        falsification=state["falsification"],
+        intentional_changes=state["intentional_changes"],
+        guard_valid=state["guard"]["valid"],
+    )
+    state["status"] = comparison["status"]
+    state["limitations"].append(f"Retry attempt {attempt}: {reason}")
+    existing = _existing_summary(state)
+    if existing["status"] == "FAILED":
+        state["status"] = "REGRESSION_DETECTED"
+    elif existing["status"] == "INCONCLUSIVE" and state["status"] in {"OBSERVED_EQUIVALENT", "INTENTIONAL_DIFF"}:
+        state["status"] = "INCONCLUSIVE"
     _save_state(state)
     _write_evidence(state)
     return _public_state(state)

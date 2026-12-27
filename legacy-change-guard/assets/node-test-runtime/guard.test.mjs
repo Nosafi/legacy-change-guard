@@ -13,7 +13,7 @@ const side = process.env.LCG_SIDE;
 const attempt = Number(process.env.LCG_ATTEMPT || '1');
 const runId = process.env.LCG_RUN_ID;
 const resultsPath = path.resolve(process.env.LCG_RESULTS_PATH);
-const summaryPath = path.join(runDir, `${side}.summary.json`);
+const summaryPath = path.join(runDir, `${process.env.LCG_ARTIFACT_STEM || side}.summary.json`);
 const cases = fs.readFileSync(path.join(runDir, 'cases.jsonl'), 'utf8')
   .split(/\r?\n/)
   .filter(line => line.trim())

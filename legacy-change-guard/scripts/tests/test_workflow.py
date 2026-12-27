@@ -196,6 +196,16 @@ class WorkflowSafetyTests(unittest.TestCase):
             self.prepare()
         self.assertFalse((self.run_dir / "candidate.results.jsonl").exists())
 
+    def test_baseline_mutation_blocks_candidate_before_execution(self):
+        prepared = self.prepare()
+        baseline_source = Path(prepared["baseline_root"]) / "src/index.js"
+        baseline_source.write_text(baseline_source.read_text(encoding="utf-8").replace("return a + b;", "return a - b;"), encoding="utf-8")
+        result = candidate(self.run_dir)
+        self.assertEqual(result["status"], "INCONCLUSIVE")
+        self.assertFalse((self.run_dir / "candidate.results.jsonl").exists())
+        report = self.assert_valid_report()
+        self.assertFalse(report["baseline"]["immutable_copy"])
+
     def test_guard_tampering_is_reported_as_guard_unproven(self):
         self.prepare()
         with (self.run_dir / "expected.results.jsonl").open("a", encoding="utf-8") as handle:

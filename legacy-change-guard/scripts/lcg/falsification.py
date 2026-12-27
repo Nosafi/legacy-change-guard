@@ -53,5 +53,16 @@ def create_falsification_copy(
     }
 
 
+def load_mutations(path: str | Path) -> list[dict[str, Any]]:
+    document = json.loads(Path(path).read_text(encoding="utf-8"))
+    mutations = [document] if isinstance(document, dict) else document
+    if not isinstance(mutations, list) or not mutations or not all(isinstance(item, dict) for item in mutations):
+        raise ValueError("falsification file must contain a mutation object or non-empty mutation array")
+    identifiers = [item.get("control_id") for item in mutations]
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("falsification control_id values must be unique")
+    return mutations
+
+
 def load_mutation(path: str | Path) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return load_mutations(path)[0]
