@@ -96,6 +96,7 @@ async function executeCase(caseDefinition) {
       LCG_CASE_RESULT_PATH: resultPath,
       LCG_CASE_SHA256: manifest.case_sha256[caseDefinition.case_id],
       LCG_NODE_ARGS: JSON.stringify(nodeArgs),
+      LCG_DOM_LIBRARY: manifest.dom_environment?.dom_library || '',
       TZ: caseDefinition.controls.timezone,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

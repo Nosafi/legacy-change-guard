@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .canonical import read_jsonl, sha256_json
+from .dom_dependencies import detect_dom_environment
 from .execution import copy_project, existing_node_arguments
 from .inventory import inventory_repository
 
@@ -41,8 +42,20 @@ def _validate_case(case: dict[str, Any]) -> None:
         entry = target.get("entry")
         if not isinstance(target.get("cwd", "."), str) or not isinstance(target.get("env", {}), dict):
             raise ValueError("cli cwd/env are invalid")
+    elif interface == "http":
+        entry = target.get("module")
+        if target.get("transport") not in {"in_process", "loopback"}:
+            raise ValueError("http transport must be in_process or loopback")
+        if not isinstance(target.get("method"), str) or not isinstance(target.get("path"), str):
+            raise ValueError("http case requires method and path")
+        if not isinstance(case["capture"].get("http_headers"), list):
+            raise ValueError("http capture headers must be an allowlist")
+    elif interface == "react_dom":
+        entry = target.get("module")
+        if not isinstance(target.get("props", {}), dict) or not isinstance(target.get("events"), list):
+            raise ValueError("react_dom case requires props and a declarative events array")
     else:
-        raise ValueError("node:test generator currently supports node_module and cli cases")
+        raise ValueError("unsupported case interface")
     if not isinstance(entry, str) or not entry:
         raise ValueError("case requires a module or CLI entry")
     pure = PurePosixPath(entry)
@@ -78,6 +91,10 @@ def generate_guard(
     if typescript_cases and not project_root:
         raise ValueError("TypeScript cases require project_root to verify the existing toolchain")
     node_args = existing_node_arguments(project_root, cases) if project_root else []
+    react_cases = any(case["interface"] == "react_dom" for case in cases)
+    if react_cases and not project_root:
+        raise ValueError("react_dom cases require project_root to verify existing DOM dependencies")
+    dom_environment = detect_dom_environment(project_root) if react_cases else None
 
     destination = Path(run_dir)
     if destination.exists() and any(destination.iterdir()):
@@ -106,6 +123,7 @@ def generate_guard(
         "guard_sha256": sha256_json(guard_hashes),
         "expected_results": bool(expected_results),
         "node_args": node_args,
+        "dom_environment": dom_environment,
     }
     (guard_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

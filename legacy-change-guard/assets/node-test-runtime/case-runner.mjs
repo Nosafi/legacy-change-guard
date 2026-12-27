@@ -6,6 +6,7 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import {spawn, spawnSync} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const RealDate = Date;
@@ -16,6 +17,11 @@ const caseDefinition = JSON.parse(fs.readFileSync(process.env.LCG_CASE_FILE, 'ut
 const resultFile = process.env.LCG_CASE_RESULT_PATH;
 const controls = caseDefinition.controls;
 const nodeArgs = JSON.parse(process.env.LCG_NODE_ARGS || '[]');
+const projectRequire = createRequire(path.join(projectRoot, 'package.json'));
+
+function normalizeOutput(value) {
+  return String(value).split(projectRoot).join('<PROJECT>');
+}
 
 function pointer(token) {
   return String(token).replaceAll('~', '~0').replaceAll('/', '~1');
@@ -56,7 +62,7 @@ function normalizeValue(value, ancestors = [], currentPath = '') {
     return {
       $lcg: 'error',
       name: value.name,
-      message: value.message,
+      message: normalizeOutput(value.message),
       code: value.code === undefined ? null : normalizeValue(value.code, nextAncestors, `${currentPath}/code`),
       properties,
       cause: value.cause === undefined || value.cause === null
@@ -202,6 +208,26 @@ function blocked() {
   throw error;
 }
 
+function loopbackHostname(hostname) {
+  return ['127.0.0.1', '::1', 'localhost'].includes(String(hostname || '').replace(/^\[|\]$/g, ''));
+}
+
+function loopbackRequest(args) {
+  const first = args[0];
+  if (Array.isArray(first)) return loopbackRequest(first);
+  if (typeof first === 'number') return loopbackHostname(args[1]);
+  try {
+    if (first instanceof URL) return loopbackHostname(first.hostname);
+    if (typeof first === 'string' && first.startsWith('http')) return loopbackHostname(new URL(first).hostname);
+    if (first && typeof first === 'object') {
+      return loopbackHostname(first.hostname || first.host || first.href && new URL(first.href).hostname);
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 function installNetworkMocks() {
   const originals = {
     fetch: globalThis.fetch,
@@ -214,19 +240,31 @@ function installNetworkMocks() {
     tlsConnect: tls.connect,
   };
   const routes = controls.network?.routes || [];
+  const allowLoopback = caseDefinition.interface === 'http';
   globalThis.fetch = async function(input, init = {}) {
     const url = typeof input === 'string' ? input : input.url;
+    if (allowLoopback && loopbackHostname(new URL(url).hostname)) return originals.fetch(input, init);
     const method = (init.method || input.method || 'GET').toUpperCase();
     const route = routes.find(item => item.url === url && (item.method || 'GET').toUpperCase() === method);
     if (!route) blocked();
     return new Response(route.body ?? '', {status: route.status ?? 200, headers: route.headers ?? {}});
   };
-  for (const protocol of [http, https]) {
-    protocol.request = blocked;
-    protocol.get = blocked;
+  function guardRequest(original, args) {
+    if (allowLoopback && loopbackRequest(args)) return original(...args);
+    return blocked();
   }
-  net.connect = blocked;
-  net.Socket.prototype.connect = blocked;
+  http.request = function(...args) { return guardRequest(originals.httpRequest, args); };
+  http.get = function(...args) { return guardRequest(originals.httpGet, args); };
+  https.request = blocked;
+  https.get = blocked;
+  net.connect = function(...args) {
+    if (allowLoopback && loopbackRequest(args)) return originals.netConnect(...args);
+    return blocked();
+  };
+  net.Socket.prototype.connect = function(...args) {
+    if (allowLoopback && loopbackRequest(args)) return originals.socketConnect.apply(this, args);
+    return blocked();
+  };
   tls.connect = blocked;
   return () => {
     globalThis.fetch = originals.fetch;
@@ -289,6 +327,227 @@ async function executeModule() {
   const outcome = await invoke(instance[target.method], instance, (target.args || []).map(restoreValue));
   outcome.instance = normalizeValue(instance);
   return outcome;
+}
+
+function snapshotDomElement(element) {
+  if (!element) return null;
+  const attributes = {};
+  for (const attribute of [...element.attributes].sort((left, right) => left.name < right.name ? -1 : 1)) {
+    attributes[attribute.name] = attribute.value;
+  }
+  const state = {};
+  for (const property of ['value', 'checked', 'disabled']) {
+    if (property in element) state[property] = element[property];
+  }
+  return {
+    tag: element.tagName.toLowerCase(),
+    text: element.textContent,
+    attributes,
+    state,
+    children: [...element.children].map(snapshotDomElement),
+  };
+}
+
+async function executeReactDom() {
+  const target = caseDefinition.target;
+  const library = process.env.LCG_DOM_LIBRARY;
+  let window;
+  if (library === 'jsdom') {
+    const {JSDOM} = projectRequire('jsdom');
+    window = new JSDOM('<!doctype html><html><body></body></html>', {url: 'http://localhost/'}).window;
+  } else if (library === 'happy-dom') {
+    const {Window} = await import(pathToFileURL(projectRequire.resolve('happy-dom')).href);
+    window = new Window({url: 'http://localhost/'});
+  } else {
+    throw new Error('No verified DOM environment is configured');
+  }
+  const names = ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'IS_REACT_ACT_ENVIRONMENT'];
+  const previous = new Map(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  let container;
+  let root;
+  let act;
+  try {
+    const domGlobals = {
+      window,
+      document: window.document,
+      navigator: window.navigator,
+      HTMLElement: window.HTMLElement,
+      Node: window.Node,
+      Event: window.Event,
+      MouseEvent: window.MouseEvent,
+      KeyboardEvent: window.KeyboardEvent,
+      IS_REACT_ACT_ENVIRONMENT: true,
+    };
+    for (const [name, value] of Object.entries(domGlobals)) {
+      Object.defineProperty(globalThis, name, {value, writable: true, enumerable: true, configurable: true});
+    }
+    const React = projectRequire('react');
+    const {createRoot} = projectRequire('react-dom/client');
+    act = React.act || projectRequire('react-dom/test-utils').act;
+    const namespace = await import(pathToFileURL(path.resolve(projectRoot, target.module)).href);
+    let Component = namespace[target.export];
+    if (Component === undefined && namespace.default && typeof namespace.default === 'object') {
+      Component = namespace.default[target.export];
+    }
+    if (Component === undefined && namespace.default) Component = namespace.default;
+    if (typeof Component !== 'function') throw new Error(`React export ${target.export} is not a component`);
+    container = window.document.createElement('div');
+    window.document.body.appendChild(container);
+    root = createRoot(container);
+    let outcome = {type: 'none', value: null};
+    let initial = null;
+    const afterEvents = [];
+    try {
+      await act(async () => {
+        root.render(React.createElement(Component, restoreValue(target.props || {})));
+      });
+      initial = snapshotDomElement(container);
+      for (const [index, eventDefinition] of (target.events || []).entries()) {
+        const element = container.querySelector(eventDefinition.target);
+        if (!element) throw new Error(`DOM event target is missing: ${eventDefinition.target}`);
+        const payload = {...(eventDefinition.payload || {})};
+        for (const property of ['value', 'checked']) {
+          if (payload[property] !== undefined) {
+            element[property] = payload[property];
+            delete payload[property];
+          }
+        }
+        const init = {bubbles: true, cancelable: true, ...payload};
+        let event;
+        if (eventDefinition.type.startsWith('key')) event = new window.KeyboardEvent(eventDefinition.type, init);
+        else if (eventDefinition.type === 'click' || eventDefinition.type.startsWith('mouse')) {
+          event = new window.MouseEvent(eventDefinition.type, init);
+        } else event = new window.Event(eventDefinition.type, init);
+        await act(async () => {
+          element.dispatchEvent(event);
+        });
+        afterEvents.push({
+          index,
+          type: eventDefinition.type,
+          target: eventDefinition.target,
+          root: snapshotDomElement(container),
+        });
+      }
+    } catch (error) {
+      outcome = {type: 'throw', value: normalizeValue(error)};
+    }
+    await act(async () => {
+      root.unmount();
+    });
+    const cleanup = {
+      child_count: container.childNodes.length,
+      text: container.textContent,
+      unmounted: true,
+    };
+    return {outcome, dom: {initial, after_events: afterEvents, cleanup}};
+  } finally {
+    container?.remove();
+    window.close?.();
+    for (const name of names) {
+      if (previous.get(name) === undefined) delete globalThis[name];
+      else Object.defineProperty(globalThis, name, previous.get(name));
+    }
+  }
+}
+
+function requestLocalHttp({port, method, requestPath, headers, body}) {
+  return new Promise((resolve, reject) => {
+    const request = http.request({
+      hostname: '127.0.0.1',
+      port,
+      path: requestPath,
+      method,
+      headers,
+    }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('error', reject);
+      response.on('end', () => resolve({
+        status: response.statusCode,
+        rawHeaders: response.rawHeaders,
+        body: Buffer.concat(chunks),
+      }));
+    });
+    request.on('error', reject);
+    if (body !== undefined) request.write(body);
+    request.end();
+  });
+}
+
+async function executeHttp() {
+  const target = caseDefinition.target;
+  const namespace = await import(pathToFileURL(path.resolve(projectRoot, target.module)).href);
+  let factory = namespace[target.export];
+  if (factory === undefined && namespace.default && typeof namespace.default === 'object') {
+    factory = namespace.default[target.export];
+  }
+  if (typeof factory !== 'function') throw new Error(`HTTP export ${target.export} is not a server factory`);
+  const server = await factory();
+  if (!server || typeof server.listen !== 'function' || typeof server.close !== 'function') {
+    throw new Error('HTTP factory must return a closable server');
+  }
+  try {
+    if (!server.listening) {
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+      });
+    }
+    const address = server.address();
+    if (!address || !loopbackHostname(address.address)) throw new Error('HTTP server is not loopback');
+    const headers = {...(target.headers || {})};
+    let body;
+    if (target.body !== undefined && target.body !== null) {
+      if (typeof target.body === 'string') body = target.body;
+      else {
+        body = JSON.stringify(restoreValue(target.body));
+        if (!Object.keys(headers).some(name => name.toLowerCase() === 'content-type')) {
+          headers['content-type'] = 'application/json';
+        }
+      }
+    }
+    const response = await requestLocalHttp({
+      port: address.port,
+      method: target.method,
+      requestPath: target.path,
+      headers,
+      body,
+    });
+    const bytes = response.body;
+    const contentTypeIndex = response.rawHeaders.findIndex((value, index) => index % 2 === 0 && value.toLowerCase() === 'content-type');
+    const contentType = contentTypeIndex >= 0 ? response.rawHeaders[contentTypeIndex + 1] : '';
+    let responseBody;
+    if (/application\/json|\+json/i.test(contentType)) {
+      responseBody = normalizeValue(JSON.parse(bytes.toString('utf8')));
+    } else {
+      const text = bytes.toString('utf8');
+      responseBody = Buffer.from(text, 'utf8').equals(bytes)
+        ? text
+        : {$lcg: 'bytes', encoding: 'base64', value: bytes.toString('base64')};
+    }
+    const responseHeaders = {};
+    const requestedNames = [...new Set((caseDefinition.capture.http_headers || []).map(name => name.toLowerCase()))].sort();
+    for (const name of requestedNames) {
+      const values = [];
+      for (let index = 0; index < response.rawHeaders.length; index += 2) {
+        if (response.rawHeaders[index].toLowerCase() === name) values.push(response.rawHeaders[index + 1]);
+      }
+      responseHeaders[name] = values.length > 1 ? values : values.length === 1 ? values[0] : null;
+    }
+    return {
+      outcome: {type: 'none', value: null},
+      http: {
+        method: target.method,
+        path: target.path,
+        status: response.status,
+        headers: responseHeaders,
+        body: responseBody,
+      },
+    };
+  } finally {
+    server.closeAllConnections?.();
+    if (server.listening) await new Promise(resolve => server.close(resolve));
+  }
 }
 
 function cliEnvironment(target) {
@@ -387,6 +646,8 @@ try {
   const beforeFiles = snapshotFiles(projectRoot);
   let outcome;
   let exitCode = null;
+  let httpObservation = null;
+  let domObservation = null;
   if (caseDefinition.interface === 'cli') {
     const cli = await executeCli();
     outcome = cli.outcome;
@@ -395,6 +656,14 @@ try {
     exitCode = cli.exitCode;
   } else if (caseDefinition.interface === 'node_module') {
     outcome = await executeModule();
+  } else if (caseDefinition.interface === 'http') {
+    const result = await executeHttp();
+    outcome = result.outcome;
+    httpObservation = result.http;
+  } else if (caseDefinition.interface === 'react_dom') {
+    const result = await executeReactDom();
+    outcome = result.outcome;
+    domObservation = result.dom;
   } else {
     throw new Error(`Unsupported interface: ${caseDefinition.interface}`);
   }
@@ -409,12 +678,12 @@ try {
     },
     observation: {
       outcome,
-      stdout: stdout.value,
-      stderr: stderr.value,
+      stdout: normalizeOutput(stdout.value),
+      stderr: normalizeOutput(stderr.value),
       exit_code: exitCode,
       output_files: captureOutputFiles(),
-      http: null,
-      dom: null,
+      http: httpObservation,
+      dom: domObservation,
     },
     error: null,
   };

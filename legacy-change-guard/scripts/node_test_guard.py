@@ -6,6 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
+from lcg.dom_dependencies import DomDependencyError
+from lcg.execution import TypeScriptToolchainError
 from lcg.node_test_adapter import SIDES, generate_guard, run_guard
 
 
@@ -28,9 +30,26 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command == "generate":
-        manifest = generate_guard(
-            args.cases, args.run_dir, expected_results=args.expected, project_root=args.project_root
-        )
+        try:
+            manifest = generate_guard(
+                args.cases, args.run_dir, expected_results=args.expected, project_root=args.project_root
+            )
+        except DomDependencyError as exc:
+            print(json.dumps({
+                "status": "INCONCLUSIVE",
+                "code": "DOM_DEPENDENCY_MISSING",
+                "message": str(exc),
+                "missing": exc.missing,
+                "required_action": exc.required_action,
+            }, ensure_ascii=False, indent=2, sort_keys=True))
+            return 1
+        except TypeScriptToolchainError as exc:
+            print(json.dumps({
+                "status": "INCONCLUSIVE",
+                "code": "TYPESCRIPT_TOOLCHAIN_MISSING",
+                "message": str(exc),
+            }, ensure_ascii=False, indent=2, sort_keys=True))
+            return 1
         print(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
 

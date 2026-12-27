@@ -228,7 +228,7 @@ Function, symbol, WeakMap и другие значения без явного t
 
 ### 7.3. Нормализация интерфейсных каналов
 
-- stdout/stderr и текстовые файлы сравниваются точно; автоматического trim и newline normalization нет.
+- stdout/stderr и текстовые файлы сравниваются точно; автоматического trim и newline normalization нет. Абсолютный путь guard-owned case sandbox заменяется на `<PROJECT>` перед сравнением, поскольку он machine-specific metadata; остальное содержимое, включая newlines, сохраняется точно.
 - Output file paths относительны sandbox и сортируются; content hash и bytes/content должны соответствовать друг другу.
 - HTTP header names приводятся к lowercase и сортируются; порядок repeated values сохраняется. Сравниваются только заранее объявленные contract headers. `date`, `request-id` и другие volatile headers не включаются автоматически.
 - JSON response body нормализуется рекурсивно; text сравнивается точно; binary кодируется base64. Content-Type определяет decoding и сам должен быть захвачен, если объявлен контрактным.
