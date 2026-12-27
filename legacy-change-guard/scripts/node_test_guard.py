@@ -16,6 +16,7 @@ def main() -> int:
     generate.add_argument("--cases", required=True)
     generate.add_argument("--run-dir", required=True)
     generate.add_argument("--expected", help="Optional frozen baseline results for candidate/falsification checks.")
+    generate.add_argument("--project-root", help="Required for TypeScript cases to verify the existing toolchain.")
     run = subcommands.add_parser("run", help="Execute generated guard tests without running existing project tests.")
     run.add_argument("--project-root", required=True)
     run.add_argument("--run-dir", required=True)
@@ -27,7 +28,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command == "generate":
-        manifest = generate_guard(args.cases, args.run_dir, expected_results=args.expected)
+        manifest = generate_guard(
+            args.cases, args.run_dir, expected_results=args.expected, project_root=args.project_root
+        )
         print(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
 

@@ -17,7 +17,7 @@ class CanonicalizationError(ValueError):
 
 _SIMPLE_TAGS = {"undefined", "hole"}
 _VALUE_TAGS = {"number", "bigint", "date"}
-_ALLOWED_TAGS = _SIMPLE_TAGS | _VALUE_TAGS | {"circular", "error", "bytes", "object"}
+_ALLOWED_TAGS = _SIMPLE_TAGS | _VALUE_TAGS | {"circular", "error", "bytes", "object", "class_instance"}
 _BIGINT = re.compile(r"-?(?:0|[1-9][0-9]*)\Z")
 _MISSING = object()
 
@@ -80,6 +80,11 @@ def _validate_tag(value: dict[str, Any]) -> None:
             raise CanonicalizationError("invalid error tag fields")
         if not isinstance(value["properties"], dict):
             raise CanonicalizationError("error properties must be an object")
+    elif tag == "class_instance":
+        if set(value) != {"$lcg", "name", "properties"} or not isinstance(value.get("properties"), dict):
+            raise CanonicalizationError("class_instance tag requires name and properties")
+        if value.get("name") is not None and not isinstance(value.get("name"), str):
+            raise CanonicalizationError("class_instance name must be a string or null")
     elif tag == "object":
         entries = value.get("entries")
         if set(value) != {"$lcg", "entries"} or not isinstance(entries, list):

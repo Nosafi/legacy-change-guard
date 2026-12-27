@@ -46,4 +46,36 @@ function fakeNow() {
   return Date.now();
 }
 
-module.exports = {add, asyncAdd, increment, rejected, specialValues, never, randomValue, fakeNow};
+class Counter {
+  constructor(start = 0) {
+    this.value = start;
+  }
+
+  add(amount) {
+    this.value += amount;
+    return this.value;
+  }
+
+  async addAsync(amount) {
+    return this.add(amount);
+  }
+}
+
+async function fetchValue(url) {
+  const response = await fetch(url);
+  return {status: response.status, body: await response.text()};
+}
+
+function writeDeclaredFile() {
+  require('node:fs').writeFileSync('result.txt', `time:${Date.now()};random:${Math.random()}\n`);
+  return 'written';
+}
+
+function writeUndeclaredFile() {
+  require('node:fs').writeFileSync('unexpected.txt', 'not allowed\n');
+}
+
+module.exports = {
+  add, asyncAdd, increment, rejected, specialValues, never, randomValue, fakeNow,
+  Counter, fetchValue, writeDeclaredFile, writeUndeclaredFile,
+};

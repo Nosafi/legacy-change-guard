@@ -8,10 +8,13 @@ import os
 import shutil
 import signal
 import subprocess
+import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .canonical import read_jsonl, sha256_json
+from .execution import copy_project, existing_node_arguments
+from .inventory import inventory_repository
 
 
 HARNESS_VERSION = "1.0"
@@ -26,14 +29,25 @@ def _validate_case(case: dict[str, Any]) -> None:
     required = {"schema_version", "case_id", "interface", "target", "controls", "capture"}
     if not required <= set(case) or case["schema_version"] != "1.0":
         raise ValueError("invalid or unsupported case schema")
-    if case["interface"] != "node_module" or case["target"].get("kind") != "function":
-        raise ValueError("node:test stage 5 generator supports node_module function cases")
-    module = case["target"].get("module")
-    if not isinstance(module, str) or not module:
-        raise ValueError("node_module case requires a module")
-    pure = PurePosixPath(module)
-    if pure.is_absolute() or ".." in pure.parts or "\\" in module or ":" in module:
-        raise ValueError(f"unsafe module path: {module}")
+    interface = case["interface"]
+    target = case["target"]
+    if interface == "node_module":
+        if target.get("kind") not in {"function", "class_method", "constructor"}:
+            raise ValueError("node_module case requires function, class_method, or constructor kind")
+        entry = target.get("module")
+        if target.get("kind") == "class_method" and not isinstance(target.get("method"), str):
+            raise ValueError("class_method case requires a method")
+    elif interface == "cli":
+        entry = target.get("entry")
+        if not isinstance(target.get("cwd", "."), str) or not isinstance(target.get("env", {}), dict):
+            raise ValueError("cli cwd/env are invalid")
+    else:
+        raise ValueError("node:test generator currently supports node_module and cli cases")
+    if not isinstance(entry, str) or not entry:
+        raise ValueError("case requires a module or CLI entry")
+    pure = PurePosixPath(entry)
+    if pure.is_absolute() or ".." in pure.parts or "\\" in entry or ":" in entry:
+        raise ValueError(f"unsafe module path: {entry}")
     timeout = case["controls"].get("timeout_ms")
     if not isinstance(timeout, int) or timeout <= 0:
         raise ValueError("timeout_ms must be a positive integer")
@@ -44,6 +58,7 @@ def generate_guard(
     run_dir: str | Path,
     *,
     expected_results: str | Path | None = None,
+    project_root: str | Path | None = None,
 ) -> dict[str, Any]:
     cases = read_jsonl(cases_path)
     case_ids = set()
@@ -56,6 +71,13 @@ def generate_guard(
     expected = read_jsonl(expected_results) if expected_results else []
     if any(record.get("side") != "baseline" for record in expected):
         raise ValueError("expected results must contain baseline records")
+    typescript_cases = any(
+        case["target"].get(field, "").endswith((".ts", ".tsx", ".mts", ".cts"))
+        for case in cases for field in ("module", "entry")
+    )
+    if typescript_cases and not project_root:
+        raise ValueError("TypeScript cases require project_root to verify the existing toolchain")
+    node_args = existing_node_arguments(project_root, cases) if project_root else []
 
     destination = Path(run_dir)
     if destination.exists() and any(destination.iterdir()):
@@ -67,11 +89,12 @@ def generate_guard(
         shutil.copyfile(expected_results, destination / "expected.results.jsonl")
 
     template_dir = Path(__file__).resolve().parents[2] / "assets" / "node-test-runtime"
-    for name in ("guard.test.mjs", "case-runner.mjs"):
+    runtime_files = ("guard.test.mjs", "case-runner.mjs", "mock-bootstrap.mjs")
+    for name in runtime_files:
         shutil.copyfile(template_dir / name, guard_dir / name)
     guard_hashes = {
         name: _file_hash(guard_dir / name)
-        for name in ("guard.test.mjs", "case-runner.mjs")
+        for name in runtime_files
     }
     manifest = {
         "schema_version": "1.0",
@@ -82,6 +105,7 @@ def generate_guard(
         "guard_files_sha256": guard_hashes,
         "guard_sha256": sha256_json(guard_hashes),
         "expected_results": bool(expected_results),
+        "node_args": node_args,
     }
     (guard_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -91,7 +115,7 @@ def generate_guard(
     return manifest
 
 
-def run_guard(
+def _run_guard_direct(
     project_root: str | Path,
     run_dir: str | Path,
     side: str,
@@ -202,3 +226,37 @@ def run_guard(
         "summary": summary,
         "valid_counts": valid_counts,
     }
+
+
+def run_guard(
+    project_root: str | Path,
+    run_dir: str | Path,
+    side: str,
+    *,
+    run_id: str = "run-001",
+    attempt: int = 1,
+    append: bool = False,
+    timeout_seconds: float | None = None,
+) -> dict[str, Any]:
+    source = Path(project_root).resolve()
+    before = inventory_repository(source)["source_tree_sha256"]
+    with tempfile.TemporaryDirectory(prefix="lcg-execution-") as temporary:
+        execution_root = copy_project(source, Path(temporary) / "project")
+        result = _run_guard_direct(
+            execution_root,
+            run_dir,
+            side,
+            run_id=run_id,
+            attempt=attempt,
+            append=append,
+            timeout_seconds=timeout_seconds,
+        )
+    after = inventory_repository(source)["source_tree_sha256"]
+    result["source_tree_sha256_before"] = before
+    result["source_tree_sha256_after"] = after
+    result["project_root_unchanged"] = before == after
+    if before != after:
+        result["exit_code"] = 1
+        result["valid_counts"] = False
+        result["source_mutation_detected"] = True
+    return result

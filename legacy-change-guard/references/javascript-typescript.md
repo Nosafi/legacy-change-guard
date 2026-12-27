@@ -74,7 +74,9 @@ python3 scripts/node_test_guard.py generate \
   --run-dir /path/to/project/.legacy-change-guard/runs/<run_id>
 ```
 
-The current generator accepts `node_module` function cases. It copies frozen cases, the runtime, per-case hashes, and a guard manifest. The run directory must be new or empty. To compare a candidate or falsification copy, also pass `--expected /path/to/frozen-baseline.results.jsonl`; expected records must use the baseline side.
+The generator accepts `node_module` function, `class_method`, and `constructor` cases, plus `cli` cases. Class methods capture return/error behavior and post-call instance state. CLI targets define `entry`, `args`, `stdin`, `cwd`, and an explicit environment allowlist; stdout, stderr, and application exit codes are observations. The generator copies frozen cases, the runtime, per-case hashes, and a guard manifest. The run directory must be new or empty. To compare a candidate or falsification copy, also pass `--expected /path/to/frozen-baseline.results.jsonl`; expected records must use the baseline side. Candidate/falsification execution without expected baseline is rejected.
+
+For TypeScript module/CLI entries, pass `--project-root /path/to/project` during generation. The adapter reuses loader/runtime flags already present in project scripts. If no execution route exists, generation stops before creating guard files; do not install a loader without separate user approval.
 
 Execute the generated tests separately from existing project tests:
 
@@ -88,11 +90,32 @@ python3 scripts/node_test_guard.py run \
 
 Use `candidate` or `falsification` for those respective executions. Existing results are not overwritten; an explicit retry uses `--append --attempt <n>` and retains every attempt.
 
-The adapter uses `node:test` in the parent process and one isolated Node.js child process per case. This provides fresh module/shared state, sync/async observation, application throw/rejection capture, stdout/stderr capture, fake time, seeded randomness, per-case timeout, teardown, and process-group termination on an overall timeout. Special values are serialized with the normative `$lcg` tags.
+The adapter uses `node:test` in the parent process and one isolated Node.js child process plus one disposable project copy per case. This provides fresh module and filesystem state, sync/async observation, application throw/rejection capture, stdout/stderr capture, fake time, seeded randomness, per-case timeout, teardown, and process-group termination on an overall timeout. Special values are serialized with the normative `$lcg` tags.
+
+Declared `capture.output_files` are captured with relative path, UTF-8/base64 content, SHA-256, and an explicit missing marker. `controls.filesystem.writes` is the allowed-write list; any other source-tree change inside the case sandbox fails the case. Real HTTP/HTTPS/net/TLS requests are blocked. `controls.network.routes` provides declarative fetch mocks; CLI processes receive the same controls through a `NODE_OPTIONS` bootstrap.
 
 Machine output includes `<side>.results.jsonl`, `<side>.summary.json`, and `commands/<side>.attempt-<n>.log`. The summary reconciles planned, actual, completed, failed, and timed-out cases. Missing exports, harness errors, assertion mismatches, timeouts, and zero planned/executed cases produce nonzero exit codes. Application errors captured as observations are not automatically harness failures.
 
-The fixture `assets/fixtures/node-test-basic/` exercises the adapter on a minimal JavaScript project. Its pre-existing tests run only through the project's own `npm test` command and are never included implicitly in generated guard execution.
+The fixture `assets/fixtures/node-test-basic/` exercises the adapter on a minimal JavaScript project. Its pre-existing tests run only through the project's own `npm test` command and are never included implicitly in generated guard execution. `assets/fixtures/node-test-typescript/` verifies an existing TypeScript execution route without dependency installation.
+
+## Immutable baseline
+
+Create an external baseline snapshot and manifest:
+
+```bash
+python3 scripts/baseline.py create \
+  --root /path/to/project \
+  --destination /path/to/external-baseline/project \
+  --manifest /path/to/external-baseline/manifest.json
+```
+
+The copy excludes VCS and guard-owned artifacts and must match the selected working-tree source hash. Run guards with the baseline root as `--project-root`; each case still receives its own disposable copy. Verify that neither guard execution nor file effects changed baseline:
+
+```bash
+python3 scripts/baseline.py verify --manifest /path/to/external-baseline/manifest.json
+```
+
+Verification returns nonzero after any source change. The manifest is runtime metadata and may contain an absolute path; do not copy it verbatim into portable evidence.
 
 ## Observation requirements
 

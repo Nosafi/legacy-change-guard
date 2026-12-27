@@ -175,10 +175,10 @@ Skill не должен активироваться для:
 
 `observation` всегда содержит ключи `outcome`, `stdout`, `stderr`, `exit_code`, `output_files`, `http` и `dom`; неприменимые каналы имеют null либо пустое значение по типу. Это не разрешение отбрасывать применимый канал.
 
-- `outcome`: `{ "type": "return" | "resolve" | "throw" | "reject" | "none", "value": ... }`; ошибки throw/reject кодируются как Error value.
+- `outcome`: `{ "type": "return" | "resolve" | "throw" | "reject" | "none", "value": ... }`; ошибки throw/reject кодируются как Error value. Для `class_method` дополнительно сохраняется normalized `instance` после вызова.
 - `stdout`, `stderr`: строки с точными символами, включая newlines, либо null, если канал неприменим/не выбран.
 - `exit_code`: число или null; для CLI обязателен при завершении процесса.
-- `output_files`: массив `{ "path", "encoding", "content", "sha256" }`, отсортированный по path; encoding — `utf8` или `base64`.
+- `output_files`: массив `{ "path", "encoding", "content", "sha256", "missing" }`, отсортированный по path; encoding — `utf8` или `base64`. Если файла нет, `missing=true`, а encoding/content/hash равны null; missing file не подменяется пустым содержимым.
 - `http`: null либо object с `method`, `path`, `status`, `headers`, `body`; contract headers ограничены capture allowlist.
 - `dom`: null либо object с `initial`, `after_events` и `cleanup`; snapshots содержат выбранные text/attributes/state, а не screenshot/layout.
 
@@ -216,6 +216,7 @@ Diff path использует JSON Pointer (RFC 6901). Каждое разли�
 | `Error` и наследники | `{"$lcg":"error","name","message","code","properties","cause"}`; отсутствующие code/cause — null |
 | circular reference | `{"$lcg":"circular","path":"$.items[0]"}` — JSON Pointer на первый активный ancestor |
 | binary bytes | `{"$lcg":"bytes","encoding":"base64","value":"..."}` |
+| class instance | `{"$lcg":"class_instance","name":"Order","properties":{...}}` — имя класса и sorted own enumerable properties; private/internal fields не захватываются |
 
 Обычный object, у которого есть собственный ключ `$lcg`, экранируется как `{"$lcg":"object","entries":[[key,value],...]}` с отсортированными keys, чтобы его нельзя было спутать с tag. Array holes кодируются `{"$lcg":"hole"}` и отличаются от `undefined`.
 
@@ -223,7 +224,7 @@ Diff path использует JSON Pointer (RFC 6901). Каждое разли�
 
 Для Error в comparison входят `name`, `message`, `code`, sorted own enumerable `properties` и рекурсивный `cause`. Stack может сохраняться отдельно в raw evidence после удаления абсолютных/temp paths, но по умолчанию не участвует в behavior diff. Изменение name/message/code/properties/cause является различием.
 
-Function, symbol, WeakMap, неподдерживаемые class instances и другие значения без явного tag не заменяются на null и не считаются равными: case получает `INCONCLUSIVE` с limitation. Map, Set и typed arrays MVP может поддержать только через отдельно версионированный adapter tag; до этого они неподдерживаемы.
+Function, symbol, WeakMap и другие значения без явного tag не заменяются на null и не считаются равными: case получает `INCONCLUSIVE` с limitation. Class instances используют версионированный `class_instance` tag. Map и Set остаются неподдерживаемыми до отдельного tag; typed arrays и Buffer кодируются как bytes.
 
 ### 7.3. Нормализация интерфейсных каналов
 

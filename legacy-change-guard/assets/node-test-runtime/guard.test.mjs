@@ -82,16 +82,20 @@ async function executeCase(caseDefinition) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'lcg-node-test-'));
   const casePath = path.join(work, 'case.json');
   const resultPath = path.join(work, 'result.json');
+  const caseRoot = path.join(work, 'project');
   const startedAt = new Date().toISOString();
   const startedClock = performance.now();
+  fs.cpSync(projectRoot, caseRoot, {recursive: true});
   fs.writeFileSync(casePath, JSON.stringify(caseDefinition), 'utf8');
-  const child = spawn(process.execPath, [path.join(guardDir, 'case-runner.mjs')], {
-    cwd: projectRoot,
+  const nodeArgs = manifest.node_args || [];
+  const child = spawn(process.execPath, [...nodeArgs, path.join(guardDir, 'case-runner.mjs')], {
+    cwd: caseRoot,
     env: {
       ...process.env,
       LCG_CASE_FILE: casePath,
       LCG_CASE_RESULT_PATH: resultPath,
       LCG_CASE_SHA256: manifest.case_sha256[caseDefinition.case_id],
+      LCG_NODE_ARGS: JSON.stringify(nodeArgs),
       TZ: caseDefinition.controls.timezone,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -106,7 +110,7 @@ async function executeCase(caseDefinition) {
   const timer = setTimeout(() => {
     timedOut = true;
     child.kill('SIGKILL');
-  }, caseDefinition.controls.timeout_ms);
+  }, caseDefinition.controls.timeout_ms + Math.min(1000, Math.max(100, caseDefinition.controls.timeout_ms * 0.1)));
   const exitCode = await new Promise((resolve, reject) => {
     child.once('error', reject);
     child.once('close', code => resolve(code));
