@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Legacy Change Guard — презентация</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1220; font-family: "Segoe UI", Arial, sans-serif; color: #162238; }
+  .slide { position: relative; width: 297mm; height: 210mm; padding: 17mm 18mm 14mm; background: #f4f7fb; overflow: hidden; page-break-after: always; }
+  .slide:last-child { page-break-after: auto; }
+  .slide.dark { background: linear-gradient(135deg, #0b1220 0%, #132b46 58%, #0c5965 100%); color: #f4f8ff; }
+  h1 { margin: 0 0 7mm; font-size: 34px; line-height: 1.16; letter-spacing: -0.5px; }
+  h2 { margin: 0 0 6mm; font-size: 29px; line-height: 1.2; color: #102a43; }
+  h3 { margin: 0 0 3mm; font-size: 19px; color: #0b5965; }
+  p { margin: 0 0 4mm; font-size: 19px; line-height: 1.45; }
+  ul { margin: 2mm 0 0 6mm; padding: 0; }
+  li { margin: 0 0 3mm; font-size: 18px; line-height: 1.35; }
+  .hero { margin-top: 24mm; max-width: 225mm; }
+  .hero h1 { font-size: 49px; max-width: 215mm; line-height: 1.08; }
+  .hero p { font-size: 24px; max-width: 210mm; color: #c9e9ed; }
+  .kicker { margin-bottom: 6mm; color: #64e0d4; font-weight: 700; font-size: 15px; letter-spacing: 1.8px; text-transform: uppercase; }
+  .big-number { position: absolute; right: 18mm; top: 12mm; color: #c8d5e6; font-size: 14px; }
+  .dark .big-number { color: #8bb7c0; }
+  .footer { position: absolute; left: 18mm; right: 18mm; bottom: 8mm; display: flex; justify-content: space-between; color: #61728a; font-size: 12px; }
+  .dark .footer { color: #9cc4cb; }
+  .grid { display: grid; gap: 5mm; }
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .card { padding: 5mm; border: 1px solid #d6e0eb; border-radius: 4mm; background: #fff; box-shadow: 0 1mm 3mm rgba(21, 42, 68, 0.06); }
+  .card p, .card li { font-size: 16px; }
+  .card h3 { font-size: 18px; }
+  .accent { border-top: 3px solid #0c8b8f; }
+  .warn { border-top: 3px solid #d58b19; }
+  .danger { border-top: 3px solid #c94d5e; }
+  .good { border-top: 3px solid #218f6b; }
+  .muted { color: #61728a; }
+  .dark .muted { color: #b4d5db; }
+  .dark .card .muted { color: #61728a; }
+  .pill { display: inline-block; margin: 1mm 1mm 2mm 0; padding: 1.5mm 3mm; border-radius: 20mm; background: #dff4f1; color: #0a6469; font-size: 14px; font-weight: 700; }
+  .pill.warn { background: #fff0d5; color: #80520c; }
+  .pill.danger { background: #fde5e9; color: #8b2636; }
+  .pill.good { background: #dcf3e9; color: #176b51; }
+  .flow { display: flex; align-items: stretch; gap: 2mm; margin-top: 7mm; }
+  .step { flex: 1; position: relative; padding: 4mm 2.5mm; border-radius: 3mm; background: #fff; border: 1px solid #d6e0eb; text-align: center; font-size: 14px; line-height: 1.25; }
+  .step strong { display: block; margin-bottom: 1.5mm; color: #0b5965; font-size: 16px; }
+  .step:not(:last-child)::after { content: "›"; position: absolute; right: -3.5mm; top: 36%; color: #0c8b8f; font-size: 22px; font-weight: 700; }
+  pre { margin: 3mm 0 0; padding: 4mm 5mm; border-radius: 3mm; background: #101b2c; color: #e5edf7; font: 14px/1.45 Consolas, "Courier New", monospace; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  .code-title { margin-top: 4mm; color: #61728a; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+  .large-code pre { font-size: 16px; }
+  .status { padding: 3mm; border-radius: 3mm; background: #eef3f8; font: 700 14px Consolas, monospace; }
+  .status.good { color: #176b51; background: #dcf3e9; }
+  .status.bad { color: #8b2636; background: #fde5e9; }
+  .status.neutral { color: #80520c; background: #fff0d5; }
+  .quote { margin: 5mm 0; padding: 4mm 5mm; border-left: 3px solid #0c8b8f; background: #e4f2f3; font-size: 20px; line-height: 1.4; }
+  .dark .quote { background: rgba(255,255,255,.09); border-color: #64e0d4; }
+  .small p, .small li { font-size: 15px; }
+  .compact pre { font-size: 12px; line-height: 1.35; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+  .tag { display: inline-block; margin-right: 2mm; color: #0c8b8f; font-weight: 700; }
+  .note { margin-top: 3mm; padding: 3mm 4mm; border-radius: 3mm; background: #eaf0f7; font-size: 15px; }
+  .center { text-align: center; }
+  .mt { margin-top: 5mm; }
+  @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  body.preview .slide { display: none; }
+  body.preview .slide.active { display: block; }
+</style>
+</head>
+<body>
+<section class="slide dark" id="slide-1">
+  <div class="big-number">01 / 12</div>
+  <div class="hero">
+    <div class="kicker">Legacy Change Guard</div>
+    <h1>Страховка при изменении старого кода</h1>
+    <p>Как убедиться, что рефакторинг не изменил поведение — с проверками, примерами и доказательствами, а не обещаниями.</p>
+    <div class="quote">Сначала зафиксируем, как код работал. Потом разрешим изменения. В конце сравним.</div>
+    <span class="pill good">JavaScript / TypeScript</span>
+    <span class="pill">Modules · CLI · HTTP · React DOM</span>
+  </div>
+  <div class="footer"><span>Простое руководство для любого пользователя</span><span>legacy-change-guard</span></div>
+</section>
+
+<section class="slide" id="slide-2">
+  <div class="big-number">02 / 12</div>
+  <h2>Почему рефакторинг может быть опасен</h2>
+  <div class="split">
+    <div>
+      <div class="card accent">
+        <h3>Код выглядит лучше</h3>
+        <p>Функция стала короче, имена понятнее, структура аккуратнее.</p>
+      </div>
+      <div class="card danger mt">
+        <h3>Но поведение изменилось</h3>
+        <ul>
+          <li>Деньги округляются иначе.</li>
+          <li>Скидка применяется не в том порядке.</li>
+          <li>Ошибка получила другой текст.</li>
+          <li>Кнопка меняет состояние не так, как раньше.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="quote">Хороший рефакторинг меняет <strong>устройство кода</strong>, а не его <strong>наблюдаемое поведение</strong>.</div>
+      <div class="card warn">
+        <h3>Простая аналогия</h3>
+        <p>Мы переставили мебель в доме. Нужно проверить не только красоту комнат, но и то, что двери открываются, вода идёт, а свет включается так же, как прежде.</p>
+      </div>
+      <p class="muted mt">Поэтому недостаточно спросить: «Проект компилируется?» Нужно спросить: «Он делает то же самое?»</p>
+    </div>
+  </div>
+  <div class="footer"><span>Сохраняем поведение, а не только структуру</span><span>02</span></div>
+</section>
+
+<section class="slide" id="slide-3">
+  <div class="big-number">03 / 12</div>
+  <h2>Что делает Legacy Change Guard</h2>
+  <div class="grid four">
+    <div class="card accent"><h3>Baseline</h3><p>Сохраняет точную исходную копию проекта вне репозитория.</p></div>
+    <div class="card accent"><h3>Guard</h3><p>Записывает возвращаемые значения, ошибки, stdout, HTTP и DOM.</p></div>
+    <div class="card warn"><h3>Falsification</h3><p>Специально ломает копию, чтобы убедиться: guard замечает ошибку.</p></div>
+    <div class="card good"><h3>Evidence</h3><p>Сравнивает candidate и выдаёт команды, diff, статусы и отчёт.</p></div>
+  </div>
+  <div class="quote">Guard не говорит просто «тесты зелёные». Он показывает, <strong>какие именно cases</strong> совпали и почему ему можно доверять.</div>
+  <div class="grid two">
+    <div class="card"><h3>Код не меняется без разрешения</h3><p>Сначала доказательство guard и ваш approval. Зависимости, lockfile и Git — только отдельно.</p></div>
+    <div class="card"><h3>Успех не выдумывается</h3><p><code>NOT_RUN</code>, <code>INCONCLUSIVE</code> и <code>GUARD_UNPROVEN</code> никогда не отображаются как успех.</p></div>
+  </div>
+  <div class="footer"><span>Baseline → guard → proof → approval → candidate → evidence</span><span>03</span></div>
+</section>
+
+<section class="slide" id="slide-4">
+  <div class="big-number">04 / 12</div>
+  <h2>Как выглядит безопасный workflow</h2>
+  <div class="flow">
+    <div class="step"><strong>1</strong>Inventory</div>
+    <div class="step"><strong>2</strong>Baseline</div>
+    <div class="step"><strong>3</strong>Cases</div>
+    <div class="step"><strong>4</strong>Baseline run</div>
+    <div class="step"><strong>5</strong>Falsification</div>
+    <div class="step"><strong>6</strong>Approval</div>
+    <div class="step"><strong>7</strong>Candidate</div>
+    <div class="step"><strong>8</strong>Report</div>
+  </div>
+  <div class="grid three mt">
+    <div class="card accent"><h3>Сначала доказательство</h3><p>Guard должен поймать намеренную ошибку во временной копии.</p></div>
+    <div class="card warn"><h3>Затем ваше решение</h3><p>Approval содержит конкретный список файлов и разрешённых действий.</p></div>
+    <div class="card good"><h3>В конце сравнение</h3><p>Одинаковый harness, одинаковые cases, детерминированный diff.</p></div>
+  </div>
+  <div class="note">Если guard не доказан, основной код не меняется. Если пользователь отказался, baseline и отчёт сохраняются.</div>
+  <div class="footer"><span>Никаких необратимых действий в середине workflow</span><span>04</span></div>
+</section>
+
+<section class="slide" id="slide-5">
+  <div class="big-number">05 / 12</div>
+  <h2>Что нужно для установки</h2>
+  <div class="split">
+    <div>
+      <div class="card accent"><h3>Обязательно</h3><ul><li>Python 3.10+</li><li>Node.js 18+</li><li>Agent Skills-совместимый клиент</li><li>Зависимости целевого проекта</li></ul></div>
+      <div class="card mt"><h3>Для React DOM</h3><p>Уже установленные <code>react</code>, <code>react-dom</code> и <code>jsdom</code> или <code>happy-dom</code>.</p></div>
+    </div>
+    <div>
+      <div class="code-title">Проверка и установка архива</div>
+      <pre>python3 legacy-change-guard/scripts/package_skill.py validate --package legacy-change-guard.skill
+
+python3 legacy-change-guard/scripts/package_skill.py install \
+  --package legacy-change-guard.skill \
+  --destination ./skills</pre>
+      <div class="note">В примерах дальше: <code>SKILL_DIR=skills/legacy-change-guard</code>. Установка не скачивает зависимости и не требует сети.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Файл: legacy-change-guard.skill · 28 runtime-файлов</span><span>05</span></div>
+</section>
+
+<section class="slide" id="slide-6">
+  <div class="big-number">06 / 12</div>
+  <h2>Пример: описываем case и контрольную ошибку</h2>
+  <div class="split compact">
+    <div>
+      <div class="code-title">Исходная функция — src/index.js</div>
+      <pre>module.exports.add = function add(a, b) {
+  return a + b;
+};</pre>
+      <div class="code-title">Case — фрагмент cases.jsonl</div>
+      <pre>{
+  "schema_version": "1.0",
+  "case_id": "demo/add",
+  "interface": "node_module",
+  "target": {
+    "module": "src/index.js",
+    "export": "add",
+    "kind": "function",
+    "args": [2, 3]
+  },
+  "controls": { ... },
+  "capture": { ... }
+}</pre>
+    </div>
+    <div>
+      <div class="code-title">Mutation — mutation.json</div>
+      <pre>{
+  "control_id": "demo-return-change",
+  "description": "Replace addition with subtraction",
+  "path": "src/index.js",
+  "find": "return a + b;",
+  "replace": "return a - b;",
+  "target_case_ids": ["demo/add"]
+}</pre>
+      <div class="quote">Baseline ожидает <code>5</code>. Контрольная копия вернёт <code>-1</code>. Если guard этого не заметит, статус будет <code>GUARD_UNPROVEN</code>.</div>
+      <p class="muted">Полный JSON со всеми обязательными controls/capture находится в руководстве пользователя.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Контрольная ошибка выполняется только во внешней копии</span><span>06</span></div>
+</section>
+
+<section class="slide" id="slide-7">
+  <div class="big-number">07 / 12</div>
+  <h2>Три команды для полного цикла</h2>
+  <div class="code-title">1. Создаём и доказываем guard</div>
+  <pre>python3 $SKILL_DIR/scripts/workflow.py prepare \
+  --root /path/to/project \
+  --cases /path/to/cases.jsonl \
+  --run-dir /path/to/project/.legacy-change-guard/runs/first-guard \
+  --interface node_module \
+  --target src/index.js \
+  --mode full \
+  --mutation /path/to/mutation.json</pre>
+  <div class="code-title">2. После просмотра плана разрешаем изменение</div>
+  <pre>python3 $SKILL_DIR/scripts/workflow.py approve \
+  --run-dir /path/to/project/.legacy-change-guard/runs/first-guard \
+  --action source_edit \
+  --approval-id first-refactor \
+  --scope "Only src/index.js may change" \
+  --files src/index.js</pre>
+  <div class="code-title">3. Меняем разрешённый файл и сравниваем</div>
+  <pre>python3 $SKILL_DIR/scripts/workflow.py candidate \
+  --run-dir /path/to/project/.legacy-change-guard/runs/first-guard</pre>
+  <div class="footer"><span>Approval — это разрешение, а не изменение кода</span><span>07</span></div>
+</section>
+
+<section class="slide" id="slide-8">
+  <div class="big-number">08 / 12</div>
+  <h2>Как выглядят эквивалентность и регрессия</h2>
+  <div class="split">
+    <div>
+      <div class="card good"><h3>Эквивалентный рефакторинг</h3>
+        <pre>// baseline
+return a + b;
+
+// candidate
+return b + a;</pre>
+        <p class="status good">OBSERVED_EQUIVALENT</p>
+      </div>
+    </div>
+    <div>
+      <div class="card danger"><h3>Необъяснённая регрессия</h3>
+        <pre>// baseline
+return a + b;
+
+// candidate
+return a - b;</pre>
+        <p class="status bad">REGRESSION_DETECTED</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid two mt">
+    <div class="card"><h3>До</h3><p><code>add(2, 3) = 5</code></p></div>
+    <div class="card"><h3>После ошибки</h3><p><code>add(2, 3) = -1</code></p></div>
+  </div>
+  <div class="note">В report сохраняются before/after, JSON Pointer к изменению, команды и exit codes. Соседние intentional changes не скрывают эту ошибку.</div>
+  <div class="footer"><span>Разница видна не только на уровне «тест упал»</span><span>08</span></div>
+</section>
+
+<section class="slide" id="slide-9">
+  <div class="big-number">09 / 12</div>
+  <h2>Что можно проверять</h2>
+  <div class="grid four small">
+    <div class="card accent"><h3>Node.js modules</h3><ul><li>Функции и классы</li><li>Sync/async</li><li>Rejected promises</li><li>Ошибки и instance state</li></ul></div>
+    <div class="card accent"><h3>CLI</h3><ul><li>Arguments и stdin</li><li>Environment и cwd</li><li>stdout/stderr</li><li>Exit code и output files</li></ul></div>
+    <div class="card accent"><h3>Локальный HTTP</h3><ul><li>Method и path</li><li>Status и headers</li><li>JSON/text/binary body</li><li>Только loopback</li></ul></div>
+    <div class="card accent"><h3>React DOM</h3><ul><li>Render и атрибуты</li><li>Текст и состояние</li><li>События через act</li><li>Cleanup без браузера</li></ul></div>
+  </div>
+  <div class="grid two mt">
+    <div class="card good"><h3>Детерминизм</h3><p>Fake time, seeded random, timezone, locale, isolated filesystem и network mocks.</p></div>
+    <div class="card warn"><h3>Не входит в MVP</h3><p>Monorepo, production API, реальный браузер, screenshots, layout и browser E2E.</p></div>
+  </div>
+  <div class="footer"><span>Одна и та же модель evidence для всех интерфейсов</span><span>09</span></div>
+</section>
+
+<section class="slide" id="slide-10">
+  <div class="big-number">10 / 12</div>
+  <h2>Статусы без сложного жаргона</h2>
+  <div class="grid three small">
+    <div class="card good"><h3>OBSERVED_EQUIVALENT</h3><p>Все выполненные cases совпали, guard доказан. Успех с учётом ограничений.</p></div>
+    <div class="card danger"><h3>REGRESSION_DETECTED</h3><p>Найдено изменение, которого пользователь не объявлял.</p></div>
+    <div class="card warn"><h3>INTENTIONAL_DIFF</h3><p>Изменения есть, но каждое явно подтверждено пользователем.</p></div>
+    <div class="card warn"><h3>INCONCLUSIVE</h3><p>Недостаточно данных: timeout, нестабильность, missing dependency или baseline.</p></div>
+    <div class="card"><h3>NOT_RUN</h3><p>Проверка не выполнялась. Это не успех и не эквивалентность.</p></div>
+    <div class="card danger"><h3>GUARD_UNPROVEN</h3><p>Guard не поймал контрольную ошибку или был подменён. Доверять ему нельзя.</p></div>
+  </div>
+  <div class="quote"><code>REGRESSION_DETECTED</code> имеет приоритет: одна реальная регрессия не исчезает среди других успешных cases.</div>
+  <div class="footer"><span>NOT_RUN, INCONCLUSIVE и GUARD_UNPROVEN — не успех</span><span>10</span></div>
+</section>
+
+<section class="slide" id="slide-11">
+  <div class="big-number">11 / 12</div>
+  <h2>Если поведение должно измениться</h2>
+  <div class="split compact">
+    <div>
+      <div class="code-title">Описываем intentional change</div>
+      <pre>{
+  "id": "error-message",
+  "description": "Only the validation message may change",
+  "approval_id": "approval-error-message",
+  "case_ids": ["demo/add"],
+  "paths": ["/outcome/value/message"]
+}</pre>
+    </div>
+    <div>
+      <div class="code-title">Подтверждаем конкретное изменение</div>
+      <pre>python3 $SKILL_DIR/scripts/workflow.py approve \
+  --run-dir /path/to/project/.legacy-change-guard/runs/first-guard \
+  --action intentional_diff \
+  --approval-id approval-error-message \
+  --scope "Approve only the new validation message"</pre>
+      <div class="note">Approval действует только для указанных <code>case_ids</code> и <code>paths</code>. Любая соседняя разница всё равно будет <code>REGRESSION_DETECTED</code>.</div>
+    </div>
+  </div>
+  <div class="grid two mt">
+    <div class="card accent"><h3>Что попадает в evidence</h3><ul><li>cases и attempts</li><li>before/after differences</li><li>falsification controls</li><li>approvals и changed_files</li></ul></div>
+    <div class="card accent"><h3>Как проверить evidence</h3><pre>python3 $SKILL_DIR/scripts/validate_evidence.py \
+  /path/to/project/.legacy-change-guard/runs/first-guard/report.json</pre></div>
+  </div>
+  <div class="footer"><span>Intentional — не значит «проигнорировано»</span><span>11</span></div>
+</section>
+
+<section class="slide dark" id="slide-12">
+  <div class="big-number">12 / 12</div>
+  <div class="hero" style="margin-top: 4mm">
+    <div class="kicker">Главное правило</div>
+    <h1 style="font-size: 39px">Сначала доказательства.<br>Потом изменения.</h1>
+    <div class="grid three" style="margin-top: 7mm">
+      <div class="card"><h3>Проверьте проект</h3><p class="muted">Preflight, cases, baseline и falsification до любых source edits.</p></div>
+      <div class="card"><h3>Разрешайте явно</h3><p class="muted">Source, dependencies и lockfile — только через отдельные approvals.</p></div>
+      <div class="card"><h3>Читайте evidence</h3><p class="muted">Статус, diff, команды, exit codes, limitations и residual risks.</p></div>
+    </div>
+    <div class="quote">Legacy Change Guard не доказывает всё на свете. Он доказывает поведение <strong>выбранных cases</strong> и показывает, что ещё осталось непроверенным.</div>
+    <div class="grid two">
+      <div class="card"><h3>Руководство</h3><p class="muted"><code>docs/user-guide.md</code></p></div>
+      <div class="card"><h3>Архив</h3><p class="muted"><code>legacy-change-guard.skill</code></p></div>
+    </div>
+  </div>
+  <div class="footer"><span>JavaScript / TypeScript · Modules · CLI · HTTP · React DOM</span><span>Проверено в Kimi Code</span></div>
+</section>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.has('slide')) {
+    document.body.classList.add('preview');
+    const active = document.getElementById(`slide-${params.get('slide')}`);
+    if (active) active.classList.add('active');
+  }
+</script>
+</body>
+</html>

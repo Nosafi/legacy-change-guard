@@ -45,6 +45,29 @@ python3 scripts/validate_evidence.py .legacy-change-guard/runs/<run_id>/report.j
 
 Validation checks required artifacts, hashes, guard snapshot, command logs, approvals, planned/executed counts, Markdown consistency, and recomputes comparison from cases/results. A valid non-success report remains non-successful: `valid` and `behavioral_success` are different fields.
 
+## Packaging and clean-install smoke test
+
+Build and validate the distributable archive:
+
+```bash
+python3 scripts/package_skill.py build \
+  --root . \
+  --output ../legacy-change-guard.skill
+python3 scripts/package_skill.py validate --package ../legacy-change-guard.skill
+```
+
+The archive uses the Agent Skills directory layout with root `legacy-change-guard/` and includes only 28 runtime files: `SKILL.md`, runtime scripts, references, and the Node guard runtime. Demo projects, OSS sources/evidence, trigger evals, tests, development node_modules, and packaging utilities are excluded. Secret scanning, environment allowlists, frontmatter, links, and stdlib-only Python imports are validated before packaging.
+
+Run a clean install and offline smoke test in an empty external directory:
+
+```bash
+python3 scripts/package_skill.py smoke \
+  --package ../legacy-change-guard.skill \
+  --workdir /path/to/empty-smoke-directory
+```
+
+The smoke test installs the archive into a fresh directory, creates a dependency-free target, performs prepare/falsification/approve/candidate, and requires valid `OBSERVED_EQUIVALENT` evidence and an unchanged baseline.
+
 ## Trigger and reference-loading evals
 
 From the skill root:
