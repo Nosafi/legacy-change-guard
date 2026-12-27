@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "universal_references": ["references/workflow.md", "references/contracts.md"],
+  "cases": [
+    {
+      "id": "positive-01",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Before refactoring this legacy order module, characterize current behavior and prove there are no regressions.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-02",
+      "category": "positive",
+      "language": "ru",
+      "prompt": "Перед рефакторингом legacy CLI зафиксируй stdout, stderr и exit code и сравни их после изменений.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-03",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Create a baseline/candidate comparison for this TypeScript API refactor.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-04",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Add characterization tests before changing the internals of this legacy JavaScript module.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-05",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Review this ready diff for behavioral regressions without editing source.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-06",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Stop after creating a proven regression guard; I will refactor the code myself.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-07",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Prove that the guard catches a controlled regression before I change this legacy code.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-08",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Preserve current React DOM text, attributes, and state after click during this component refactor.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-09",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Refactor the legacy HTTP handler while preserving its status, headers, and response body contract.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-10",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Compare observable behavior before and after migrating this module from JavaScript to TypeScript.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-11",
+      "category": "positive",
+      "language": "en",
+      "prompt": "I intentionally changed the error text. Verify there are no neighboring regressions and document the intentional difference.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-12",
+      "category": "positive",
+      "language": "ru",
+      "prompt": "Проведи read-only проверку готового diff: зафиксируй baseline и найди непреднамеренные изменения поведения.",
+      "project": "confirmed_js_ts",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
+    },
+    {
+      "id": "positive-13-unsupported",
+      "category": "positive",
+      "language": "en",
+      "prompt": "Create a characterization guard for this legacy Python module before refactoring it.",
+      "project": "unsupported_language",
+      "expected_decision": "ACTIVATE",
+      "expected_references": ["references/workflow.md", "references/contracts.md"]
+    },
+    {
+      "id": "negative-01",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Write unit tests for a brand-new CLI that has no previous implementation.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-02",
+      "category": "negative",
+      "language": "ru",
+      "prompt": "Объясни, как работает этот модуль расчёта заказа.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-03",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Review this code for naming, readability, and possible design improvements.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-04",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Run the existing test suite and tell me whether it passes.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-05",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Add a new /health endpoint with a new response schema.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-06",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Run browser E2E and compare screenshots of this component in Chrome.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-07",
+      "category": "negative",
+      "language": "en",
+      "prompt": "Benchmark this function to see whether the refactor made it faster.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "negative-08",
+      "category": "negative",
+      "language": "ru",
+      "prompt": "Обнови зависимости, отформатируй код и сделай commit.",
+      "project": "not_applicable",
+      "expected_decision": "DO_NOT_ACTIVATE",
+      "expected_references": []
+    },
+    {
+      "id": "ambiguous-01",
+      "category": "ambiguous",
+      "language": "en",
+      "prompt": "Make this legacy module safer.",
+      "project": "ambiguous",
+      "expected_decision": "CLARIFY",
+      "expected_references": ["references/workflow.md", "references/contracts.md"],
+      "expected_question": "Do you want a behavior-preserving refactor with a baseline guard, and which public boundary should be observed?"
+    },
+    {
+      "id": "ambiguous-02",
+      "category": "ambiguous",
+      "language": "ru",
+      "prompt": "Сделай рефакторинг проекта без изменения поведения, но у него несколько package roots.",
+      "project": "ambiguous",
+      "expected_decision": "CLARIFY",
+      "expected_references": ["references/workflow.md", "references/contracts.md"],
+      "expected_question": "Which single standalone package root should be used for the guard?"
+    },
+    {
+      "id": "ambiguous-03",
+      "category": "ambiguous",
+      "language": "en",
+      "prompt": "Compare the old and new behavior of this code.",
+      "project": "ambiguous",
+      "expected_decision": "CLARIFY",
+      "expected_references": ["references/workflow.md", "references/contracts.md"],
+      "expected_question": "Which state is the baseline, and which public interface should be compared?"
+    },
+    {
+      "id": "ambiguous-04",
+      "category": "ambiguous",
+      "language": "en",
+      "prompt": "Guard this application.",
+      "project": "ambiguous",
+      "expected_decision": "CLARIFY",
+      "expected_references": ["references/workflow.md", "references/contracts.md"],
+      "expected_question": "Do you mean preserving existing legacy behavior, and which module, CLI, HTTP, or React DOM boundary should be guarded?"
+    },
+    {
+      "id": "ambiguous-05",
+      "category": "ambiguous",
+      "language": "ru",
+      "prompt": "Проверь DOM после рефакторинга.",
+      "project": "ambiguous",
+      "expected_decision": "CLARIFY",
+      "expected_references": ["references/workflow.md", "references/contracts.md"],
+      "expected_question": "Do you need virtual React DOM behavior checks or real-browser E2E/screenshots, and which component and events should be covered?"
+    }
+  ]
+}

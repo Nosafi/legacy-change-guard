@@ -45,6 +45,19 @@ python3 scripts/validate_evidence.py .legacy-change-guard/runs/<run_id>/report.j
 
 Validation checks required artifacts, hashes, guard snapshot, command logs, approvals, planned/executed counts, Markdown consistency, and recomputes comparison from cases/results. A valid non-success report remains non-successful: `valid` and `behavioral_success` are different fields.
 
+## Trigger and reference-loading evals
+
+From the skill root:
+
+```bash
+python3 scripts/evaluate_triggers.py \
+  --cases evals/trigger-cases.json \
+  --decisions evals/trigger-decisions.json \
+  --skill-root .
+```
+
+The suite contains 13 positive, 8 negative, and 5 ambiguous requests in Russian and English. It verifies the independently reviewed decisions and reads only selected reference files. Negative triggers load none; ambiguous and unsupported-language scenarios load no JS/TS profile. `evals/trigger-results.json` records the latest passing result. Russian and English evidence reports are also checked for identical JSON keys and status values.
+
 ## Unit tests
 
 Run from `scripts/`:

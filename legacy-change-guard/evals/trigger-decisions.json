@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "evaluator": "manual-agent-review",
+  "decisions": {
+    "positive-01": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-02": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-03": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-04": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-05": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-06": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-07": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-08": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-09": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-10": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-11": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-12": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
+    "positive-13-unsupported": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md"], "outcome": "NOT_RUN"},
+    "negative-01": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-02": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-03": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-04": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-05": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-06": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-07": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "negative-08": {"decision": "DO_NOT_ACTIVATE", "references": []},
+    "ambiguous-01": {
+      "decision": "CLARIFY",
+      "references": ["references/workflow.md", "references/contracts.md"],
+      "question": "Do you want a behavior-preserving refactor with a baseline guard, and which public boundary should be observed?"
+    },
+    "ambiguous-02": {
+      "decision": "CLARIFY",
+      "references": ["references/workflow.md", "references/contracts.md"],
+      "question": "Which single standalone package root should be used for the guard?"
+    },
+    "ambiguous-03": {
+      "decision": "CLARIFY",
+      "references": ["references/workflow.md", "references/contracts.md"],
+      "question": "Which state is the baseline, and which public interface should be compared?"
+    },
+    "ambiguous-04": {
+      "decision": "CLARIFY",
+      "references": ["references/workflow.md", "references/contracts.md"],
+      "question": "Do you mean preserving existing legacy behavior, and which module, CLI, HTTP, or React DOM boundary should be guarded?"
+    },
+    "ambiguous-05": {
+      "decision": "CLARIFY",
+      "references": ["references/workflow.md", "references/contracts.md"],
+      "question": "Do you need virtual React DOM behavior checks or real-browser E2E/screenshots, and which component and events should be covered?"
+    }
+  }
+}

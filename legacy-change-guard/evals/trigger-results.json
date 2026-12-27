@@ -1,0 +1,314 @@
+{
+  "cases": [
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-01",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-02",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-03",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-04",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-05",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-06",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-07",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-08",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-09",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-10",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-11",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-12",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md",
+        "references/javascript-typescript.md"
+      ]
+    },
+    {
+      "category": "positive",
+      "decision": "ACTIVATE",
+      "id": "positive-13-unsupported",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-01",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-02",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-03",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-04",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-05",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-06",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-07",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "negative",
+      "decision": "DO_NOT_ACTIVATE",
+      "id": "negative-08",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": []
+    },
+    {
+      "category": "ambiguous",
+      "decision": "CLARIFY",
+      "id": "ambiguous-01",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "decision": "CLARIFY",
+      "id": "ambiguous-02",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "decision": "CLARIFY",
+      "id": "ambiguous-03",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "decision": "CLARIFY",
+      "id": "ambiguous-04",
+      "issues": [],
+      "language": "en",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "decision": "CLARIFY",
+      "id": "ambiguous-05",
+      "issues": [],
+      "language": "ru",
+      "passed": true,
+      "references": [
+        "references/workflow.md",
+        "references/contracts.md"
+      ]
+    }
+  ],
+  "counts": {
+    "ambiguous": 5,
+    "negative": 8,
+    "positive": 13
+  },
+  "evaluator": "manual-agent-review",
+  "issues": [],
+  "schema_version": "1.0",
+  "status": "PASSED",
+  "total": 26
+}
