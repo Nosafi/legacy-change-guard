@@ -1,0 +1,14 @@
+{
+  "name": "fixture-ts-module-esm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {".": {"import": "./dist/index.js"}},
+  "scripts": {
+    "test": "node --test",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {"typescript": "^5.0.0"}
+}

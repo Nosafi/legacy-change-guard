@@ -16,6 +16,31 @@ A random `.js`, `.mjs`, `.cjs`, `.ts`, or `.tsx` file elsewhere in a repository 
 
 Preflight is read-only: do not install packages, run code generators, update snapshots, alter scripts, create guards, or modify lockfiles while determining the project.
 
+## Executable preflight
+
+Run from the skill root after loading this profile:
+
+```bash
+python3 scripts/js_ts_preflight.py --root /path/to/package
+```
+
+The command reads `package.json`, lockfiles, `tsconfig.json`, source entries, dependencies, and existing test/build/typecheck scripts. It reports JavaScript or TypeScript, ESM/CommonJS, the selected `node_module`/`cli`/`http`/`react_dom` boundary, existing commands, Node/Python runtime availability, working-tree state, and baseline availability. It does not create a baseline copy or modify the project.
+
+`READY` means adapter preflight is unambiguous; it is not behavioral success. `NOT_RUN` means no root `package.json` established the adapter. `INCONCLUSIVE` includes a concrete issue and, where clarification is needed, a specific `question`. Resolve it before creating guard files.
+
+When inference is ambiguous, rerun only after the user chooses the boundary and entry:
+
+```bash
+python3 scripts/js_ts_preflight.py \
+  --root /path/to/package \
+  --interface cli \
+  --target src/cli.js
+```
+
+Do not guess `--interface` or `--target` to suppress an ambiguity. Default output is stdout and read-only. `--output` is an explicit post-preflight artifact action, not a reason to write into the target during inventory.
+
+Detection fixtures live in `assets/fixtures/preflight/`: CommonJS CLI, TypeScript ESM module, CommonJS HTTP, React DOM ESM, workspaces, stray JavaScript, and multiple plausible interfaces. The unit suite verifies recognition and file-tree equality before/after preflight.
+
 ## Module system and toolchain
 
 Determine module loading from the nearest relevant `package.json` `type`, file extension, exports, and existing runtime configuration. Use `.mjs`/`.cjs` and `.mts`/`.cts` signals where present. Mixed or syntax-dependent ambiguous loading must be resolved explicitly rather than guessed.

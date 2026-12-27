@@ -1,0 +1,7 @@
+{
+  "name": "fixture-ambiguous-workspaces",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "main": "src/index.js",
+  "scripts": {"test": "node --test"}
+}

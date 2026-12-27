@@ -1,0 +1,8 @@
+{
+  "name": "fixture-js-cli-commonjs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "bin": {"orders": "src/cli.js"},
+  "scripts": {"test": "node --test", "build": "node scripts/build.js"}
+}

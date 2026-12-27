@@ -1,0 +1,9 @@
+{
+  "name": "fixture-react-dom-esm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test"},
+  "dependencies": {"react": "^18.3.0", "react-dom": "^18.3.0"},
+  "devDependencies": {"jsdom": "^24.0.0"}
+}

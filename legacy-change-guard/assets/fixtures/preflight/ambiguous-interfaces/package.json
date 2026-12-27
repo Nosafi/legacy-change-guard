@@ -1,0 +1,14 @@
+{
+  "name": "fixture-ambiguous-interfaces",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {"orders": "src/cli.js"},
+  "scripts": {"test": "node --test"},
+  "dependencies": {
+    "express": "^4.21.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  }
+}
