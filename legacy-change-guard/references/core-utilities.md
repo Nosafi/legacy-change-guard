@@ -1,0 +1,56 @@
+# Language-independent core utilities
+
+Load this reference when executing inventory, comparison, evidence validation, or reporting. Run commands from the skill root unless a different working directory is shown. Python 3 is required; do not install it or substitute another runtime without the user's permission.
+
+## Inventory
+
+```bash
+python3 scripts/inventory.py --root /path/to/project
+```
+
+The command reads the repository, excludes VCS metadata, dependencies, and guard-owned artifacts from the source hash, and prints JSON. It does not modify the project. `--output <path>` writes the JSON explicitly and must not be used during strict preflight inside the target.
+
+## Comparison
+
+```bash
+python3 scripts/compare.py \
+  --cases .legacy-change-guard/runs/<run_id>/cases.jsonl \
+  --baseline .legacy-change-guard/runs/<run_id>/baseline.results.jsonl \
+  --candidate .legacy-change-guard/runs/<run_id>/candidate.results.jsonl \
+  --falsification .legacy-change-guard/runs/<run_id>/evidence.json \
+  --output .legacy-change-guard/runs/<run_id>/diff.json
+```
+
+When the falsification file is a complete evidence object, its `falsification` field and a verified `guard.valid=true` are used. Otherwise pass `--guard-valid` only after independently establishing that the frozen guard is valid. Omitting proof cannot produce `OBSERVED_EQUIVALENT`. An unproven guard is `INCONCLUSIVE`; use `--guard-invalidated` only when a previously proven guard changed without new proof, which produces `GUARD_UNPROVEN`.
+
+Use `--intentional-changes <json>` for an array of approved changes with `id`, `approval_id`, `case_ids`, and exact diff `paths`. Use `--not-run` only for an explicit stop before candidate execution; it is not a way to convert missing or failed runs into success.
+
+The comparer returns exit code 0 only for `OBSERVED_EQUIVALENT`. Other valid classifications return 1; malformed inputs return 2.
+
+## Report generation
+
+```bash
+python3 scripts/report.py .legacy-change-guard/runs/<run_id>/evidence.json
+```
+
+The input contains evidence metadata and artifact declarations. The utility renders `report.md`, calculates its hash, validates the complete evidence, and only then writes `report.json`. `evidence.json` is an input file and is not part of the portable output contract.
+
+An invalid successful claim is rejected rather than silently downgraded or written as success. Report generation success is separate from behavioral success; CLI JSON always includes `behavioral_success`.
+
+## Evidence validation
+
+```bash
+python3 scripts/validate_evidence.py .legacy-change-guard/runs/<run_id>/report.json
+```
+
+Validation checks required artifacts, hashes, guard snapshot, command logs, approvals, planned/executed counts, Markdown consistency, and recomputes comparison from cases/results. A valid non-success report remains non-successful: `valid` and `behavioral_success` are different fields.
+
+## Unit tests
+
+Run from `scripts/`:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The suite covers canonical special values, deterministic diffs, array order, missing/unstable cases, falsification, intentional differences, evidence integrity, inventory, report generation, and real CLI calls.

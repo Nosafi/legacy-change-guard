@@ -90,3 +90,5 @@ Stop without source edits when:
 - the user declines the source plan.
 
 Use the normative status aggregation rather than treating process exit code 0 as behavioral success. Reports may be Russian or English, but machine keys and enum values remain unchanged.
+
+For executable inventory, comparison, evidence validation, reporting, and test commands, read [core utilities](core-utilities.md). Do not reimplement these operations in an ad hoc target-project script.
