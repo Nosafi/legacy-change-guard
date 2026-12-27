@@ -98,6 +98,38 @@ Machine output includes `<side>.results.jsonl`, `<side>.summary.json`, and `comm
 
 The fixture `assets/fixtures/node-test-basic/` exercises the adapter on a minimal JavaScript project. Its pre-existing tests run only through the project's own `npm test` command and are never included implicitly in generated guard execution. `assets/fixtures/node-test-typescript/` verifies an existing TypeScript execution route without dependency installation.
 
+## Full permission-gated workflow
+
+Use `scripts/workflow.py` when the task needs inventory through evidence rather than isolated guard runs. Prepare a baseline and prove the guard:
+
+```bash
+python3 scripts/workflow.py prepare \
+  --root /path/to/project \
+  --cases /path/to/cases.jsonl \
+  --run-dir /path/to/project/.legacy-change-guard/runs/<run_id> \
+  --interface node_module \
+  --target src/index.js \
+  --mode full \
+  --mutation /path/to/mutation.json
+```
+
+The mutation JSON contains `control_id`, `description`, project-relative `path`, exact-once `find`/`replace`, and `target_case_ids`. It is applied only to an external baseline copy. Prepare runs baseline, existing tests separately, and falsification, then freezes expected results and writes evidence. `guard-only` stops with `NOT_RUN`; `read-only` evaluates an existing diff without source approval.
+
+For `full`, show the evidence and proposed source plan to the user. Only after explicit user approval record it:
+
+```bash
+python3 scripts/workflow.py approve \
+  --run-dir /path/to/project/.legacy-change-guard/runs/<run_id> \
+  --action source_edit \
+  --approval-id approval-source-1 \
+  --scope "Refactor src/index.js only" \
+  --files src/index.js
+```
+
+Apply the approved source edit outside the workflow, then run `python3 scripts/workflow.py candidate --run-dir <path>`. The candidate gate compares the actual source diff with baseline and rejects changes before approval, out-of-scope files, existing-test edits, and package/lockfile changes without separate `dependency_install` or `lockfile` approval. It never installs dependencies or performs Git mutations.
+
+Use `decline --reason <text>` when the user rejects a later step. Baseline and evidence are preserved and no candidate runs. Any frozen guard/cases/expected-results modification is recorded in guard history and produces `GUARD_UNPROVEN`. Existing tests run separately in disposable copies; a previously passing suite that fails on candidate is `REGRESSION_DETECTED` even when observations match.
+
 ## Local HTTP contracts
 
 An `http` target names a module and a factory export returning a closable server. The adapter starts it only on `127.0.0.1` with port 0 unless it is already loopback-listening, executes the declared method/path/headers/body, and closes all connections and the server in teardown. `in_process` and `loopback` transports never mean a production or remote URL.

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from .inventory import inventory_repository
+from .inventory import EXCLUDED_DIRECTORIES, inventory_repository
 
 
 class TypeScriptToolchainError(ValueError):
@@ -106,4 +108,27 @@ def existing_node_arguments(project_root: str | Path, cases: list[dict[str, Any]
     raise TypeScriptToolchainError(
         "No existing TypeScript execution route was found. Do not install a loader automatically; "
         "request user approval for a concrete loader/config action or point the case at existing build output."
+    )
+
+
+def source_file_hashes(project_root: str | Path) -> dict[str, str]:
+    root = Path(project_root).resolve()
+    hashes = {}
+    for directory, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(name for name in dirnames if name not in EXCLUDED_DIRECTORIES)
+        for filename in sorted(filenames):
+            path = Path(directory) / filename
+            if path.is_symlink():
+                continue
+            relative = path.relative_to(root).as_posix()
+            hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashes
+
+
+def changed_source_files(baseline_root: str | Path, candidate_root: str | Path) -> list[str]:
+    baseline = source_file_hashes(baseline_root)
+    candidate = source_file_hashes(candidate_root)
+    return sorted(
+        path for path in set(baseline) | set(candidate)
+        if baseline.get(path) != candidate.get(path)
     )

@@ -183,6 +183,7 @@ def validate_evidence(
             issues.append(f"intentional change lacks a recorded approval: {change}")
 
     comparison = None
+    existing_test_regression = False
     try:
         cases_path = base / "cases.jsonl"
         cases = read_jsonl(cases_path) if cases_path.is_file() else []
@@ -200,7 +201,12 @@ def validate_evidence(
             guard_invalidated=bool(guard.get("history")),
             not_run=status == "NOT_RUN",
         )
-        if comparison["status"] != status:
+        existing_test_regression = (
+            status == "REGRESSION_DETECTED"
+            and evidence["existing_tests"].get("status") == "FAILED"
+            and comparison["status"] in {"OBSERVED_EQUIVALENT", "INTENTIONAL_DIFF"}
+        )
+        if comparison["status"] != status and not existing_test_regression:
             issues.append(f"status mismatch: report={status}, recomputed={comparison['status']}")
         if comparison["cases"] != cases_summary:
             issues.append("case counts/missing/unstable summary does not match results")
@@ -213,7 +219,7 @@ def validate_evidence(
     if diff_path.is_file():
         try:
             diff = _read_json(diff_path)
-            if diff.get("status") != status:
+            if diff.get("status") != status and not existing_test_regression:
                 issues.append("diff.json status differs from report status")
             if comparison is not None:
                 if diff.get("comparisons") != comparison["comparisons"]:
@@ -232,6 +238,8 @@ def validate_evidence(
             issues.append("successful comparison requires candidate identity")
         if cases_summary.get("planned", 0) < 1:
             issues.append("successful comparison requires planned cases")
+    if evidence["existing_tests"].get("status") == "FAILED" and status != "REGRESSION_DETECTED":
+        issues.append("failed previously passing existing tests require REGRESSION_DETECTED")
     if status == "NOT_RUN" and cases_summary.get("candidate_executed") != 0:
         issues.append("NOT_RUN cannot have executed candidate cases")
 
