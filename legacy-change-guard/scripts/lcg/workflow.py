@@ -7,6 +7,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -190,7 +191,7 @@ def _run_existing_tests(state: dict[str, Any], side: str) -> None:
         _save_state(state)
         return
     command_spec = commands[0]
-    executable = shutil.which(command_spec["argv"][0])
+    executable = sys.executable if command_spec["argv"][0] in {"python", "python3"} else shutil.which(command_spec["argv"][0])
     if not executable:
         existing[f"{side}_status"] = "INCONCLUSIVE"
         state["limitations"].append(f"Existing test runner is unavailable: {command_spec['argv'][0]}")

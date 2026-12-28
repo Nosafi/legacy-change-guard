@@ -1,6 +1,6 @@
 # Legacy Change Guard: руководство пользователя
 
-Legacy Change Guard — это инструмент для безопасного изменения существующего JavaScript/TypeScript-кода. Он записывает, как код вёл себя раньше, и доказывает, что после рефакторинга поведение сохранилось или изменилось именно так, как вы разрешили.
+Legacy Change Guard — это инструмент для безопасного изменения существующего JavaScript/TypeScript- и Python-кода. Он записывает, как код вёл себя раньше, и доказывает, что после рефакторинга поведение сохранилось или изменилось именно так, как вы разрешили.
 
 ## 1. Зачем это нужно
 
@@ -320,7 +320,7 @@ python3 $SKILL_DIR/scripts/python_preflight.py \
 }
 ```
 
-Полный workflow использует тот же `workflow.py` с `--interface python_module` и `--adapter python`. Python support также сохраняет `Decimal`, datetime, tuple/set, large integers, bytes, exceptions и circular values через tagged normalization. ASGI и framework-specific HTTP adapters в текущую реализацию не входят.
+Полный workflow использует тот же `workflow.py` с `--interface python_module` и `--adapter python`. При наличии одновременно `package.json` и `pyproject.toml` адаптер нужно выбрать явно. `python_guard.py run` поддерживает `--timeout-seconds` для общего timeout; timeout и failed attempts сохраняются в evidence. Python support также сохраняет `Decimal`, datetime, tuple/set, large integers, bytes, exceptions и circular values через tagged normalization. ASGI и framework-specific HTTP adapters в текущую реализацию не входят.
 
 ## 7. Статусы
 

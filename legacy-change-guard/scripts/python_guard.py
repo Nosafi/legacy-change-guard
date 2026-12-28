@@ -24,11 +24,12 @@ def main() -> int:
     run.add_argument("--attempt", type=int, default=1)
     run.add_argument("--append", action="store_true")
     run.add_argument("--artifact-id")
+    run.add_argument("--timeout-seconds", type=float)
     args = parser.parse_args()
     if args.command == "generate":
         print(json.dumps(generate_python_guard(args.cases, args.run_dir, expected_results=args.expected, project_root=args.project_root), ensure_ascii=False, indent=2, sort_keys=True))
         return 0
-    result = run_python_guard(args.project_root, args.run_dir, args.side, run_id=args.run_id, attempt=args.attempt, append=args.append, artifact_id=args.artifact_id)
+    result = run_python_guard(args.project_root, args.run_dir, args.side, run_id=args.run_id, attempt=args.attempt, append=args.append, artifact_id=args.artifact_id, timeout_seconds=args.timeout_seconds)
     printable = {key: value for key, value in result.items() if key not in {"stdout", "stderr"}}
     print(json.dumps(printable, ensure_ascii=False, indent=2, sort_keys=True))
     return result["exit_code"]

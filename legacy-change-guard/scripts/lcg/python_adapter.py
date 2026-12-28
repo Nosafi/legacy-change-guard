@@ -96,6 +96,7 @@ def _run_direct(
     attempt: int,
     append: bool,
     artifact_id: str | None,
+    timeout_seconds: float | None,
 ) -> dict[str, Any]:
     if side not in SIDES:
         raise ValueError(f"side must be one of {SIDES}")
@@ -119,7 +120,7 @@ def _run_direct(
         "LCG_ARTIFACT_STEM": stem,
     })
     cases = read_jsonl(run_dir / "cases.jsonl")
-    timeout = max(30, sum(case["controls"]["timeout_ms"] / 1000 + 5 for case in cases) + 15)
+    timeout = timeout_seconds if timeout_seconds is not None else max(30, sum(case["controls"]["timeout_ms"] / 1000 + 5 for case in cases) + 15)
     process = subprocess.Popen(
         [sys.executable, str(guard)], cwd=project_root, env=environment,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -171,7 +172,7 @@ def run_python_guard(
     before = inventory_repository(source)["source_tree_sha256"]
     with tempfile.TemporaryDirectory(prefix="lcg-python-execution-") as temporary:
         execution_root = copy_project(source, Path(temporary) / "project")
-        result = _run_direct(execution_root, Path(run_dir).resolve(), side, run_id, attempt, append, artifact_id)
+        result = _run_direct(execution_root, Path(run_dir).resolve(), side, run_id, attempt, append, artifact_id, timeout_seconds)
     after = inventory_repository(source)["source_tree_sha256"]
     result.update({
         "source_tree_sha256_before": before,

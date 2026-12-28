@@ -45,6 +45,15 @@ python3 skills/legacy-change-guard/scripts/js_ts_preflight.py \
   --target src/index.js
 ```
 
+Для Python-проекта доступен отдельный preflight:
+
+```bash
+python3 skills/legacy-change-guard/scripts/python_preflight.py \
+  --root /path/to/python-project \
+  --interface python_module \
+  --target src/orders.py
+```
+
 Подготовьте cases и mutation, затем запустите полный workflow:
 
 ```bash

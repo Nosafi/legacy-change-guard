@@ -45,6 +45,18 @@ python3 scripts/validate_evidence.py .legacy-change-guard/runs/<run_id>/report.j
 
 Validation checks required artifacts, hashes, guard snapshot, command logs, approvals, planned/executed counts, Markdown consistency, and recomputes comparison from cases/results. A valid non-success report remains non-successful: `valid` and `behavioral_success` are different fields.
 
+## Python adapter
+
+Load `references/python.md` only for confirmed Python projects. Preflight and guard commands are:
+
+```bash
+python3 scripts/python_preflight.py --root /path/to/project --interface python_module --target src/orders.py
+python3 scripts/python_guard.py generate --cases /path/to/cases.jsonl --run-dir /path/to/project/.legacy-change-guard/runs/<run_id>
+python3 scripts/python_guard.py run --project-root /path/to/project --run-dir /path/to/project/.legacy-change-guard/runs/<run_id> --side baseline
+```
+
+The shared workflow additionally accepts `--adapter python`. Mixed JS/Python projects require an explicit adapter. Python evidence uses the same JSON keys and statuses and portable `python3` commands.
+
 ## Packaging and clean-install smoke test
 
 Build and validate the distributable archive:

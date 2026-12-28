@@ -117,6 +117,12 @@ class PythonAdapterTests(unittest.TestCase):
         record = read_jsonl(run_dir / "baseline.results.jsonl")[0]
         self.assertEqual(record["observation"]["outcome"]["value"]["value"], "bW9ja2Vk")
 
+    def test_overall_timeout_is_honored(self):
+        run_dir = self.generate([self.case("never")], "overall-timeout")
+        result = run_python_guard(self.root, run_dir, "baseline", timeout_seconds=0.05)
+        self.assertEqual(result["exit_code"], 124)
+        self.assertTrue(result["timed_out"])
+
     def test_output_files_and_deterministic_cli(self):
         module = self.case("write_declared_file")
         module["capture"]["output_files"] = ["result.txt"]
@@ -169,6 +175,9 @@ class PythonAdapterTests(unittest.TestCase):
         self.assertEqual(report["status"], "OBSERVED_EQUIVALENT")
         self.assertEqual(report["project"]["node_version"], None)
         self.assertEqual(report["existing_tests"]["status"], "PASSED")
+        self.assertTrue(all(command["argv"][0] in {"python3", "pytest"} for command in report["commands"]))
+        for command in report["commands"]:
+            self.assertNotRegex(command["log"], r"[A-Za-z]:\\\\")
 
     def edit(self, find, replace):
         path = self.root / "src/orders.py"

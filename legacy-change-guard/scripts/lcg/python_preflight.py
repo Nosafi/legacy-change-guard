@@ -120,16 +120,16 @@ def _commands(root: Path, project: dict[str, Any], raw: str, sources: list[str])
         else:
             limitations.append("pytest is configured but not installed in the current environment")
     elif any(path.startswith(("test/", "tests/")) for path in sources):
-        commands["test"].append({"script": "unittest discovery", "argv": [sys.executable, "-m", "unittest", "discover"], "command": "python -m unittest discover"})
+        commands["test"].append({"script": "unittest discovery", "argv": ["python3", "-m", "unittest", "discover"], "command": "python -m unittest discover"})
         runner = "unittest"
     if project.get("build-system"):
         if importlib.util.find_spec("build"):
-            commands["build"].append({"script": "pyproject build-system", "argv": [sys.executable, "-m", "build"], "command": "python -m build"})
+            commands["build"].append({"script": "pyproject build-system", "argv": ["python3", "-m", "build"], "command": "python -m build"})
         else:
             limitations.append("build-system is configured but python-build is unavailable")
     if "mypy" in raw or (root / "mypy.ini").is_file():
         if importlib.util.find_spec("mypy"):
-            commands["typecheck"].append({"script": "mypy configuration", "argv": [sys.executable, "-m", "mypy", "."], "command": "python -m mypy ."})
+            commands["typecheck"].append({"script": "mypy configuration", "argv": ["python3", "-m", "mypy", "."], "command": "python -m mypy ."})
         else:
             limitations.append("mypy is configured but unavailable")
     if not commands["test"]:
@@ -207,8 +207,8 @@ def run_python_preflight(
     return {
         "schema_version": "1.0",
         "status": "READY" if ready else "INCONCLUSIVE",
-        "adapter": "python",
-        "language_reference_loaded": True,
+        "adapter": None if any(issue["code"] == "MULTIPLE_PYTHON_ROOTS" for issue in issues) else "python",
+        "language_reference_loaded": not any(issue["code"] == "MULTIPLE_PYTHON_ROOTS" for issue in issues),
         "read_only": True,
         "project": {
             "root": ".",

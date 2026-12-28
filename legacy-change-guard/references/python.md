@@ -12,7 +12,7 @@ python3 scripts/python_preflight.py --root /path/to/project --interface python_m
 
 The detector reads `pyproject.toml`, `setup.py`/`setup.cfg` without executing them, requirements files, lockfiles, source layout, existing tests, and available build/typecheck tools. It reports `READY`, `NOT_RUN`, or `INCONCLUSIVE` with a concrete question. A stray `.py` file is insufficient. Nested package roots, multiple plausible interfaces, and missing targets require clarification.
 
-Existing `unittest`, `pytest`, build, and typecheck commands are used separately and unchanged. Dependencies are never installed automatically.
+Existing `unittest`, `pytest`, build, and typecheck commands are used separately and unchanged. Dependencies are never installed automatically. Nested package roots stop without loading the Python profile. If both `package.json` and `pyproject.toml` exist, the workflow requires an explicit adapter instead of guessing.
 
 ## Generated unittest guards
 
@@ -23,7 +23,7 @@ python3 scripts/python_guard.py generate --cases /path/to/cases.jsonl --run-dir 
 python3 scripts/python_guard.py run --project-root /path/to/project --run-dir /path/to/project/.legacy-change-guard/runs/<run_id> --side baseline
 ```
 
-The adapter uses stdlib `unittest`, one child process and one disposable project copy per case. It supports sync functions, `async def`, classes, constructors, methods, and exceptions. Application exceptions are observations; missing exports, timeout, zero cases, harness failures, and candidate mismatches produce nonzero exit codes.
+The adapter uses stdlib `unittest`, one child process and one disposable project copy per case. It supports sync functions, `async def`, classes, constructors, methods, and exceptions. Application exceptions are observations; missing exports, timeout, zero cases, harness failures, and candidate mismatches produce nonzero exit codes. Per-case `--timeout-seconds` and the overall guard timeout are preserved, and existing-test commands use portable `python3` argv in evidence while execution resolves the active interpreter.
 
 Existing project tests run separately. Baseline and candidate use the same cases, case hashes, controls, and capture contract.
 

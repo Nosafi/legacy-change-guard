@@ -40,6 +40,8 @@ class PythonPreflightTests(unittest.TestCase):
         self.assertEqual(result["status"], "INCONCLUSIVE")
         self.assertIn("MULTIPLE_PYTHON_ROOTS", {issue["code"] for issue in result["issues"]})
         self.assertTrue(any(issue.get("question") for issue in result["issues"]))
+        self.assertIsNone(result["adapter"])
+        self.assertFalse(result["language_reference_loaded"])
 
 
 if __name__ == "__main__":
