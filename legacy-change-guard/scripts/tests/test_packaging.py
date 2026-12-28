@@ -43,6 +43,7 @@ class PackagingTests(unittest.TestCase):
             self.assertTrue(smoke["evidence_valid"])
             self.assertTrue(smoke["baseline_unchanged"])
             self.assertTrue(smoke["offline_install"])
+            self.assertEqual(smoke["python_status"], "OBSERVED_EQUIVALENT")
 
     def test_secret_and_placeholder_detection(self):
         with tempfile.TemporaryDirectory() as temporary:

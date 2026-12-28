@@ -21,6 +21,7 @@ Build evidence that an existing public behavior is preserved, intentionally chan
 | Situation | Required action |
 |---|---|
 | Confirmed JavaScript or TypeScript single-package project | Read [JavaScript/TypeScript adapter](references/javascript-typescript.md); load no other language profile |
+| Confirmed Python single-package project | Read [Python adapter](references/python.md); load no other language profile |
 | Unsupported language | Load no language reference; explain that no adapter is available and finish as `NOT_RUN` without project changes |
 | Ambiguous language, root, or baseline | Load no language reference until resolved; ask a specific question or finish as `INCONCLUSIVE` without project changes |
 | Confirmed language but missing runtime/dependency | Use only the confirmed profile; request permission for a concrete installation if allowed, otherwise finish as `INCONCLUSIVE` |

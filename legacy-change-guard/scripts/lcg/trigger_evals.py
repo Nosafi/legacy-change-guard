@@ -71,12 +71,14 @@ def evaluate_triggers(
                 issues.append("ambiguous trigger has no concrete clarification")
             elif decision["question"] != case["expected_question"]:
                 issues.append("clarification text differs from expected")
-            if "references/javascript-typescript.md" in actual_references:
+            if any(reference in actual_references for reference in ("references/javascript-typescript.md", "references/python.md")):
                 issues.append("ambiguous trigger loaded language profile before clarification")
         if case["project"] == "unsupported_language" and "references/javascript-typescript.md" in actual_references:
             issues.append("unsupported language loaded JS/TS profile")
         if case["project"] == "confirmed_js_ts" and "references/javascript-typescript.md" not in actual_references:
             issues.append("confirmed JS/TS project did not load its profile")
+        if case["project"] == "confirmed_python" and "references/python.md" not in actual_references:
+            issues.append("confirmed Python project did not load its profile")
         try:
             loader.load(actual_references)
         except OSError as exc:

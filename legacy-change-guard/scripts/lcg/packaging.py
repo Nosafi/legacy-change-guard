@@ -36,12 +36,15 @@ RUNTIME_SCRIPTS = {
     "inventory.py",
     "js_ts_preflight.py",
     "node_test_guard.py",
+    "python_guard.py",
+    "python_preflight.py",
     "report.py",
     "validate_evidence.py",
     "workflow.py",
 }
-RUNTIME_REFERENCES = {"contracts.md", "core-utilities.md", "javascript-typescript.md", "workflow.md"}
+RUNTIME_REFERENCES = {"contracts.md", "core-utilities.md", "javascript-typescript.md", "python.md", "workflow.md"}
 RUNTIME_ASSETS = {"case-runner.mjs", "guard.test.mjs", "mock-bootstrap.mjs"}
+PYTHON_ASSETS = {"case_runner.py", "guard_test.py", "sitecustomize.py"}
 ENV_ALLOWLIST = {
     "PATH", "SystemRoot", "windir", "ComSpec", "PATHEXT", "TEMP", "TMP", "HOME", "USERPROFILE",
     "TZ", "NODE_OPTIONS", "LCG_PROJECT_ROOT", "LCG_RESULTS_PATH", "LCG_RUN_ID", "LCG_SIDE",
@@ -60,6 +63,7 @@ def runtime_files(root: Path) -> list[Path]:
     )
     files.extend(root / "references" / name for name in sorted(RUNTIME_REFERENCES))
     files.extend(root / "assets" / "node-test-runtime" / name for name in sorted(RUNTIME_ASSETS))
+    files.extend(root / "assets" / "python-runtime" / name for name in sorted(PYTHON_ASSETS))
     files.append(root / "scripts" / "lcg" / "__init__.py")
     return sorted(set(files), key=lambda path: path.as_posix())
 
@@ -110,7 +114,7 @@ def _scan_text(path: Path, text: str) -> list[str]:
 def validate_skill_tree(root: str | Path) -> list[str]:
     source = Path(root).resolve()
     issues = list(_frontmatter(source))
-    for relative in ("scripts", "references", "assets/node-test-runtime"):
+    for relative in ("scripts", "references", "assets/node-test-runtime", "assets/python-runtime"):
         if not (source / relative).is_dir():
             issues.append(f"missing required directory {relative}")
     for path in runtime_files(source):
@@ -217,6 +221,39 @@ def _run(command: list[str], cwd: Path) -> dict[str, Any]:
     return json.loads(completed.stdout)
 
 
+def _smoke_python(installed: Path, work: Path) -> dict[str, Any]:
+    target = work / "target-python"
+    (target / "src").mkdir(parents=True)
+    (target / "pyproject.toml").write_text("[project]\nname = 'python-smoke'\nversion = '1.0.0'\n", encoding="utf-8")
+    (target / "src/orders.py").write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+    case = {
+        "schema_version": "1.0", "case_id": "python/add", "interface": "python_module",
+        "target": {"module": "src/orders.py", "export": "add", "kind": "function", "args": [2, 3]},
+        "controls": {"timeout_ms": 2000, "timezone": "UTC", "locale": "en-US", "random_seed": 7, "fake_time": "2025-01-01T00:00:00.000Z", "network": {"mode": "deny", "routes": []}, "filesystem": {"reads": [], "writes": []}},
+        "capture": {"stdout": True, "stderr": True, "output_files": [], "http_headers": []},
+    }
+    write_jsonl(target / "cases.jsonl", [case])
+    (target / "mutation.json").write_text(json.dumps({"control_id": "python-change", "description": "Change Python addition", "path": "src/orders.py", "find": "return a + b", "replace": "return a - b", "target_case_ids": ["python/add"]}), encoding="utf-8")
+    run_dir = target / ".legacy-change-guard/runs/python-smoke"
+    workflow = installed / "scripts" / "workflow.py"
+    prepared = _run([sys.executable, str(workflow), "prepare", "--root", str(target), "--cases", str(target / "cases.jsonl"), "--run-dir", str(run_dir), "--interface", "python_module", "--target", "src/orders.py", "--adapter", "python", "--mode", "full", "--mutation", str(target / "mutation.json")], work)
+    if prepared["status"] != "AWAITING_SOURCE_APPROVAL":
+        raise RuntimeError(f"Python smoke prepare failed: {prepared}")
+    approved = _run([sys.executable, str(workflow), "approve", "--run-dir", str(run_dir), "--action", "source_edit", "--approval-id", "python-approval", "--scope", "Equivalent Python refactor", "--files", "src/orders.py"], work)
+    if approved["status"] != "AWAITING_SOURCE_APPROVAL":
+        raise RuntimeError(f"Python smoke approval failed: {approved}")
+    source = target / "src/orders.py"
+    source.write_text(source.read_text(encoding="utf-8").replace("return a + b", "return b + a"), encoding="utf-8")
+    evaluated = _run([sys.executable, str(workflow), "candidate", "--run-dir", str(run_dir)], work)
+    if evaluated["status"] != "OBSERVED_EQUIVALENT":
+        raise RuntimeError(f"Python smoke candidate failed: {evaluated}")
+    report = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))
+    issues = validate_evidence(report, run_dir)
+    if issues:
+        raise RuntimeError(f"Python smoke evidence is invalid: {issues}")
+    return evaluated
+
+
 def smoke_test_package(package: str | Path, workdir: str | Path) -> dict[str, Any]:
     work = Path(workdir).resolve()
     if work.exists() and any(work.iterdir()):
@@ -279,9 +316,11 @@ def smoke_test_package(package: str | Path, workdir: str | Path) -> dict[str, An
     issues = validate_evidence(report, run_dir)
     if issues:
         raise RuntimeError(f"smoke evidence is invalid: {issues}")
+    python_result = _smoke_python(installed, work)
     return {
         "status": "OBSERVED_EQUIVALENT",
         "behavioral_success": is_success_status(evaluated["status"]),
+        "python_status": python_result["status"],
         "installed_files": len(list(installed.rglob("*"))),
         "evidence_valid": True,
         "baseline_unchanged": report["baseline"]["immutable_copy"],

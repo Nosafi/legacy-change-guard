@@ -111,13 +111,13 @@
       "expected_references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]
     },
     {
-      "id": "positive-13-unsupported",
+      "id": "positive-13-python",
       "category": "positive",
       "language": "en",
       "prompt": "Create a characterization guard for this legacy Python module before refactoring it.",
-      "project": "unsupported_language",
+      "project": "confirmed_python",
       "expected_decision": "ACTIVATE",
-      "expected_references": ["references/workflow.md", "references/contracts.md"]
+      "expected_references": ["references/workflow.md", "references/contracts.md", "references/python.md"]
     },
     {
       "id": "negative-01",

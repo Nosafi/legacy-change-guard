@@ -23,7 +23,9 @@ from .execution import (
 from .falsification import create_falsification_copy, load_mutations
 from .inventory import inventory_repository
 from .js_ts_preflight import run_preflight
-from .node_test_adapter import generate_guard, run_guard
+from .node_test_adapter import generate_guard as generate_node_guard, run_guard as run_node_guard
+from .python_adapter import generate_python_guard, run_python_guard
+from .python_preflight import run_python_preflight
 from .reporting import sanitize_log, write_reports
 
 
@@ -147,7 +149,8 @@ def _execute_guard(
 ) -> dict[str, Any]:
     started = _now()
     clock = time.monotonic()
-    result = run_guard(
+    runner = run_python_guard if state["adapter"] == "python" else run_node_guard
+    result = runner(
         project_root,
         state["run_dir"],
         side,
@@ -163,7 +166,7 @@ def _execute_guard(
         "id": f"cmd-{side}{suffix}-guard{attempt_suffix}",
         "purpose": "falsification" if side == "falsification" else "guard",
         "side": side,
-        "argv": ["node", "--test", f".legacy-change-guard/runs/{state['run_id']}/guard/guard.test.mjs"],
+        "argv": ["python3", f".legacy-change-guard/runs/{state['run_id']}/guard/guard_test.py"] if state["adapter"] == "python" else ["node", "--test", f".legacy-change-guard/runs/{state['run_id']}/guard/guard.test.mjs"],
         "cwd": ".",
         "env": {"TZ": "UTC"},
         "started_at": started,
@@ -397,11 +400,20 @@ def prepare(
     baseline_dir: str | Path | None = None,
     language: str = "en",
     intentional_changes: list[dict[str, Any]] | None = None,
+    adapter: str = "auto",
 ) -> dict[str, Any]:
     if mode not in {"full", "guard-only", "read-only"}:
         raise ValueError("mode must be full, guard-only, or read-only")
+    if adapter not in {"auto", "javascript-typescript", "python"}:
+        raise ValueError("adapter must be auto, javascript-typescript, or python")
     root = Path(project_root).resolve()
-    preflight = run_preflight(root, interface=interface, target=target)
+    if adapter == "auto" and (root / "package.json").is_file() and (root / "pyproject.toml").is_file():
+        raise ValueError("Project contains both package.json and pyproject.toml; select --adapter explicitly")
+    if adapter == "auto":
+        adapter = "python" if interface == "python_module" else "javascript-typescript"
+        if interface in {"cli", "http"} and not (root / "package.json").is_file():
+            adapter = "python"
+    preflight = run_python_preflight(root, interface=interface, target=target) if adapter == "python" else run_preflight(root, interface=interface, target=target)
     if preflight["status"] != "READY":
         return {
             "status": "INCONCLUSIVE",
@@ -410,13 +422,15 @@ def prepare(
             "project_changed": False,
         }
     snapshot = create_baseline_snapshot(root, baseline_dir)
-    manifest = generate_guard(cases_path, run_dir, project_root=root)
+    generator = generate_python_guard if adapter == "python" else generate_node_guard
+    manifest = generator(cases_path, run_dir, project_root=root)
     run = Path(run_dir).resolve()
     state = {
         "schema_version": "1.0",
         "run_id": run.name,
         "run_dir": str(run),
         "mode": mode,
+        "adapter": adapter,
         "status": "PREPARING",
         "language": language,
         "project_root": str(root),

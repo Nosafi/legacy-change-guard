@@ -56,7 +56,7 @@ python3 scripts/package_skill.py build \
 python3 scripts/package_skill.py validate --package ../legacy-change-guard.skill
 ```
 
-The archive uses the Agent Skills directory layout with root `legacy-change-guard/` and includes only 28 runtime files: `SKILL.md`, runtime scripts, references, and the Node guard runtime. Demo projects, OSS sources/evidence, trigger evals, tests, development node_modules, and packaging utilities are excluded. Secret scanning, environment allowlists, frontmatter, links, and stdlib-only Python imports are validated before packaging.
+The archive uses the Agent Skills directory layout with root `legacy-change-guard/` and includes only 36 runtime files: `SKILL.md`, runtime scripts, references, and the Node/Python guard runtimes. Demo projects, OSS sources/evidence, trigger evals, tests, development node_modules, and packaging utilities are excluded. Secret scanning, environment allowlists, frontmatter, links, and stdlib-only Python imports are validated before packaging.
 
 Run a clean install and offline smoke test in an empty external directory:
 

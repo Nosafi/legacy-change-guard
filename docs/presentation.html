@@ -76,7 +76,7 @@
     <h1>Страховка при изменении старого кода</h1>
     <p>Как убедиться, что рефакторинг не изменил поведение — с проверками, примерами и доказательствами, а не обещаниями.</p>
     <div class="quote">Сначала зафиксируем, как код работал. Потом разрешим изменения. В конце сравним.</div>
-    <span class="pill good">JavaScript / TypeScript</span>
+    <span class="pill good">JavaScript / TypeScript / Python</span>
     <span class="pill">Modules · CLI · HTTP · React DOM</span>
   </div>
   <div class="footer"><span>Простое руководство для любого пользователя</span><span>legacy-change-guard</span></div>
@@ -170,7 +170,7 @@ python3 legacy-change-guard/scripts/package_skill.py install \
       <div class="note">В примерах дальше: <code>SKILL_DIR=skills/legacy-change-guard</code>. Установка не скачивает зависимости и не требует сети.</div>
     </div>
   </div>
-  <div class="footer"><span>Файл: legacy-change-guard.skill · 28 runtime-файлов</span><span>05</span></div>
+  <div class="footer"><span>Файл: legacy-change-guard.skill · 36 runtime-файлов</span><span>05</span></div>
 </section>
 
 <section class="slide" id="slide-6">
@@ -275,8 +275,9 @@ return a - b;</pre>
 <section class="slide" id="slide-9">
   <div class="big-number">09 / 12</div>
   <h2>Что можно проверять</h2>
-  <div class="grid four small">
+  <div class="grid three small">
     <div class="card accent"><h3>Node.js modules</h3><ul><li>Функции и классы</li><li>Sync/async</li><li>Rejected promises</li><li>Ошибки и instance state</li></ul></div>
+    <div class="card accent"><h3>Python</h3><ul><li>Functions и classes</li><li>async def</li><li>Exceptions</li><li>CLI и in-process WSGI</li></ul></div>
     <div class="card accent"><h3>CLI</h3><ul><li>Arguments и stdin</li><li>Environment и cwd</li><li>stdout/stderr</li><li>Exit code и output files</li></ul></div>
     <div class="card accent"><h3>Локальный HTTP</h3><ul><li>Method и path</li><li>Status и headers</li><li>JSON/text/binary body</li><li>Только loopback</li></ul></div>
     <div class="card accent"><h3>React DOM</h3><ul><li>Render и атрибуты</li><li>Текст и состояние</li><li>События через act</li><li>Cleanup без браузера</li></ul></div>
@@ -351,7 +352,7 @@ return a - b;</pre>
       <div class="card"><h3>Архив</h3><p class="muted"><code>legacy-change-guard.skill</code></p></div>
     </div>
   </div>
-  <div class="footer"><span>JavaScript / TypeScript · Modules · CLI · HTTP · React DOM</span><span>Проверено в Kimi Code</span></div>
+  <div class="footer"><span>JavaScript / TypeScript / Python · Modules · CLI · HTTP · React DOM</span><span>Проверено в Kimi Code</span></div>
 </section>
 <script>
   const params = new URLSearchParams(location.search);

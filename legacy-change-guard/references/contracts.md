@@ -22,11 +22,12 @@ Guard-owned артефакты размещаются в `.legacy-change-guard/`
 
 ### 2.1. Поддерживаемые проекты и сценарии
 
-MVP поддерживает один автономный JavaScript- или TypeScript-проект с одним корневым `package.json`, доступным Node.js и уже настроенным toolchain. TypeScript выполняется только через существующие compiler/loader/scripts проекта.
+MVP поддерживает один автономный JavaScript/TypeScript-проект с одним корневым `package.json` и один автономный Python-проект с `pyproject.toml`/setup metadata или requirements, доступным runtime и уже настроенным toolchain. TypeScript выполняется только через существующие compiler/loader/scripts проекта; Python guards используют stdlib `unittest`.
 
 | Интерфейс | Поддерживаемая граница | Обязательные наблюдения |
 |---|---|---|
 | `node_module` | Публичные функции, методы и классы CommonJS/ESM, включая sync, async и rejected promises | Return value либо ошибка, stdout, stderr и объявленные выходные файлы |
+| `python_module` | Публичные Python functions, constructors, methods и async functions | Return value либо exception, stdout, stderr и объявленные выходные файлы |
 | `cli` | Локальный CLI-процесс с arguments, stdin, environment и cwd | stdout, stderr, exit code, ошибка запуска и объявленные выходные файлы |
 | `http` | Локальный in-process или loopback HTTP API | method, path, status, явно выбранные response headers, response body и ошибки |
 | `react_dom` | React DOM в существующем DOM test environment | render, атрибуты, текст, события, состояние после события, ошибки и cleanup |
@@ -122,7 +123,7 @@ Skill не должен активироваться для:
 |---|---|---|
 | `schema_version` | string | Для MVP только `"1.0"` |
 | `case_id` | string | Стабильный непустой ID; разрешены ASCII letters, digits, `.`, `_`, `-`, `/` |
-| `interface` | enum | `node_module`, `cli`, `http`, `react_dom` |
+| `interface` | enum | `node_module`, `python_module`, `cli`, `http`, `react_dom` |
 | `target` | object | Декларативное описание вызова; executable JavaScript в JSON запрещён |
 | `controls` | object | Timeout и все детерминирующие controls/mocks |
 | `capture` | object | Каналы наблюдения, выбранные до baseline run |
@@ -137,6 +138,7 @@ Skill не должен активироваться для:
 | Интерфейс | Поля |
 |---|---|
 | `node_module` | `module`, `export`, `kind` (`function`, `class_method`, `constructor`), `args`; для `class_method` также `constructor_args` и `method` |
+| `python_module` | `module`, `export`, `kind` (`function`, `class_method`, `constructor`), `args`; для `class_method` также `constructor_args` и `method` |
 | `cli` | `entry`, `args`, `stdin`, `cwd`, `env`; env — только явный allowlist без наследования secrets |
 | `http` | `module`, `export`, `transport` (`in_process`, `loopback`), `method`, `path`, `headers`, `body`; lifecycle hooks принадлежат adapter config, а не исполняемому JSON |
 | `react_dom` | `module`, `export`, `props`, `events`; каждый event содержит `target` (selector), `type` и declarative payload |
@@ -217,6 +219,10 @@ Diff path использует JSON Pointer (RFC 6901). Каждое разли�
 | circular reference | `{"$lcg":"circular","path":"$.items[0]"}` — JSON Pointer на первый активный ancestor |
 | binary bytes | `{"$lcg":"bytes","encoding":"base64","value":"..."}` |
 | class instance | `{"$lcg":"class_instance","name":"Order","properties":{...}}` — имя класса и sorted own enumerable properties, кроме служебного `constructor`; private/internal fields не захватываются |
+| Python `Decimal` | `{"$lcg":"decimal","value":"19.995"}` |
+| Python `datetime`/`time` | `{"$lcg":"datetime","value":"2025-01-01T00:00:00+00:00"}` либо `time` с ISO string |
+| Python `tuple`/`set` | `{"$lcg":"tuple","items":[...]}` либо `set` с canonically sorted items |
+| Python mapping с non-string keys | `{"$lcg":"mapping","entries":[[normalized_key,normalized_value],...]}` |
 
 Обычный object, у которого есть собственный ключ `$lcg`, экранируется как `{"$lcg":"object","entries":[[key,value],...]}` с отсортированными keys, чтобы его нельзя было спутать с tag. Array holes кодируются `{"$lcg":"hole"}` и отличаются от `undefined`.
 

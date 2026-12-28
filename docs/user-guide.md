@@ -296,6 +296,32 @@ Server должен быть factory, возвращающей closable server. 
 
 Guard выполняет render, snapshot текста/атрибутов/состояния, событие через `act`, следующий snapshot и cleanup. Реальный браузер не запускается. `react`, `react-dom` и `jsdom`/`happy-dom` должны уже существовать в проекте; их установка требует отдельного разрешения.
 
+### Python
+
+Python adapter поддерживает sync/async functions, classes, exceptions, CLI и in-process WSGI. Для Python-проекта используется stdlib `unittest`; существующие `pytest`/`unittest` команды запускаются отдельно.
+
+Preflight:
+
+```bash
+python3 $SKILL_DIR/scripts/python_preflight.py \
+  --root /path/to/python-project \
+  --interface python_module \
+  --target src/orders.py
+```
+
+Пример target:
+
+```json
+{
+  "module": "src/orders.py",
+  "export": "calculate_order",
+  "kind": "function",
+  "args": [2, 3]
+}
+```
+
+Полный workflow использует тот же `workflow.py` с `--interface python_module` и `--adapter python`. Python support также сохраняет `Decimal`, datetime, tuple/set, large integers, bytes, exceptions и circular values через tagged normalization. ASGI и framework-specific HTTP adapters в текущую реализацию не входят.
+
 ## 7. Статусы
 
 | Статус | Когда присваивается | Можно ли считать успехом |

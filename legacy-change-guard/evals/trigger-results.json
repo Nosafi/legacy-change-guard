@@ -159,13 +159,14 @@
     {
       "category": "positive",
       "decision": "ACTIVATE",
-      "id": "positive-13-unsupported",
+      "id": "positive-13-python",
       "issues": [],
       "language": "en",
       "passed": true,
       "references": [
         "references/workflow.md",
-        "references/contracts.md"
+        "references/contracts.md",
+        "references/python.md"
       ]
     },
     {

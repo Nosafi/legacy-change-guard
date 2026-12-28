@@ -16,8 +16,8 @@ class CanonicalizationError(ValueError):
 
 
 _SIMPLE_TAGS = {"undefined", "hole"}
-_VALUE_TAGS = {"number", "bigint", "date"}
-_ALLOWED_TAGS = _SIMPLE_TAGS | _VALUE_TAGS | {"circular", "error", "bytes", "object", "class_instance"}
+_VALUE_TAGS = {"number", "bigint", "date", "decimal", "datetime", "time"}
+_ALLOWED_TAGS = _SIMPLE_TAGS | _VALUE_TAGS | {"circular", "error", "bytes", "object", "class_instance", "tuple", "set", "mapping"}
 _BIGINT = re.compile(r"-?(?:0|[1-9][0-9]*)\Z")
 _MISSING = object()
 
@@ -80,6 +80,15 @@ def _validate_tag(value: dict[str, Any]) -> None:
             raise CanonicalizationError("invalid error tag fields")
         if not isinstance(value["properties"], dict):
             raise CanonicalizationError("error properties must be an object")
+    elif tag in {"tuple", "set"}:
+        if set(value) != {"$lcg", "items"} or not isinstance(value.get("items"), list):
+            raise CanonicalizationError(f"{tag} tag requires an items array")
+    elif tag == "mapping":
+        entries = value.get("entries")
+        if set(value) != {"$lcg", "entries"} or not isinstance(entries, list):
+            raise CanonicalizationError("mapping tag requires entries")
+        if any(not isinstance(entry, list) or len(entry) != 2 for entry in entries):
+            raise CanonicalizationError("mapping entries must be [key, value] pairs")
     elif tag == "class_instance":
         if set(value) != {"$lcg", "name", "properties"} or not isinstance(value.get("properties"), dict):
             raise CanonicalizationError("class_instance tag requires name and properties")

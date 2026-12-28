@@ -14,7 +14,7 @@
     "positive-10": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
     "positive-11": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
     "positive-12": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/javascript-typescript.md"]},
-    "positive-13-unsupported": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md"], "outcome": "NOT_RUN"},
+    "positive-13-python": {"decision": "ACTIVATE", "references": ["references/workflow.md", "references/contracts.md", "references/python.md"]},
     "negative-01": {"decision": "DO_NOT_ACTIVATE", "references": []},
     "negative-02": {"decision": "DO_NOT_ACTIVATE", "references": []},
     "negative-03": {"decision": "DO_NOT_ACTIVATE", "references": []},

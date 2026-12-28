@@ -23,6 +23,7 @@ def main() -> int:
     start.add_argument("--interface", required=True)
     start.add_argument("--target")
     start.add_argument("--mode", choices=("full", "guard-only", "read-only"), required=True)
+    start.add_argument("--adapter", choices=("auto", "javascript-typescript", "python"), default="auto")
     start.add_argument("--mutation", required=True)
     start.add_argument("--baseline-dir")
     start.add_argument("--language", choices=("en", "ru"), default="en")
@@ -61,6 +62,7 @@ def main() -> int:
                 baseline_dir=args.baseline_dir,
                 language=args.language,
                 intentional_changes=intentional,
+                adapter=args.adapter,
             )
             _print(result)
             return 0 if result["status"] in {"AWAITING_SOURCE_APPROVAL", "AWAITING_CANDIDATE", "NOT_RUN"} else 1
